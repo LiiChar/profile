@@ -23,24 +23,33 @@ import { Input } from '../ui/input';
 import { ImageUpload } from '../ui/image-upload';
 import { FileText, Hash, Image as ImageIcon, Loader2, Send } from 'lucide-react';
 import { useState } from 'react';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
-const formCreateBlogSchema = z.object({
-	title: z.string().min(2, {
-		message: 'Название должно быть не менее 2 символов.',
-	}),
-	content: z.string().min(10, {
-		message: 'Содержание должно быть не менее 10 символов.',
-	}),
-	tags: z.string().optional(),
-	image: z.string().optional(),
-});
+const createFormSchema = (t: (key: string, fallback: string) => string) =>
+	z.object({
+		title: z.string().min(2, {
+			message: t('blog.create.validation.titleMin', 'Title must be at least 2 characters'),
+		}),
+		content: z.string().min(10, {
+			message: t('blog.create.validation.contentMin', 'Content must be at least 10 characters'),
+		}),
+		tags: z.string().optional(),
+		image: z.string().optional(),
+	});
 
 export const BlogCreatePage = () => {
 	const router = useRouter();
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 
-	const form = useForm<z.infer<typeof formCreateBlogSchema>>({
-		resolver: zodResolver(formCreateBlogSchema),
+	const formSchema = createFormSchema(t);
+	type FormValues = z.infer<typeof formSchema>;
+
+	const form = useForm<FormValues>({
+		resolver: zodResolver(formSchema),
 		defaultValues: {
 			title: '',
 			content: '',
@@ -49,15 +58,18 @@ export const BlogCreatePage = () => {
 		},
 	});
 
-	async function onSubmit(values: z.infer<typeof formCreateBlogSchema>) {
+	async function onSubmit(values: FormValues) {
 		setIsSubmitting(true);
 		try {
-			const newBlog = await createBlog({
-				...values,
-				userId: 1,
-			});
+			const newBlog = await createBlog(
+				{
+					...values,
+					userId: 1,
+				},
+				lang,
+			);
 
-			toast.success(`Статья "${values.title}" успешно создана`);
+			toast.success(t('blog.create.toast.success', 'Article created successfully'));
 			router.push(`/blog/${newBlog.id}`);
 		} catch (error) {
 			if (error instanceof Error) {
@@ -75,23 +87,21 @@ export const BlogCreatePage = () => {
 		<Form {...form}>
 			<form onSubmit={form.handleSubmit(onSubmit)} className='mt-4'>
 				<Card className='max-w-3xl mx-auto my-8 border border-border/50 shadow-xl bg-card/50 backdrop-blur-sm'>
-					{/* Заголовок страницы */}
 					<div className='px-6 pt-6 pb-4 border-b border-border/50'>
 						<div className='flex items-center gap-3'>
 							<div className='p-2 rounded-lg bg-primary/10'>
 								<FileText className='w-5 h-5 text-primary' />
 							</div>
 							<div>
-								<h1 className='text-xl font-semibold'>Новая статья</h1>
+								<h1 className='text-xl font-semibold'>{t('blog.create.title', 'New Article')}</h1>
 								<p className='text-sm text-muted-foreground'>
-									Создайте новую статью для блога
+									{t('blog.create.subtitle', 'Create a new blog article')}
 								</p>
 							</div>
 						</div>
 					</div>
 
 					<CardHeader className='px-6 pt-6'>
-						{/* Обложка */}
 						<FormField
 							control={form.control}
 							name='image'
@@ -99,11 +109,11 @@ export const BlogCreatePage = () => {
 								<FormItem className='mb-6'>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<ImageIcon className='w-4 h-4' />
-										Обложка статьи
+										{t('blog.create.imagePlaceholder', 'Article cover')}
 									</FormLabel>
 									<FormControl>
-										<ImageUpload 
-											defaultImage={field.value} 
+										<ImageUpload
+											defaultImage={field.value}
 											onSelect={field.onChange}
 										/>
 									</FormControl>
@@ -112,7 +122,6 @@ export const BlogCreatePage = () => {
 							)}
 						/>
 
-						{/* Заголовок статьи */}
 						<FormField
 							control={form.control}
 							name='title'
@@ -125,7 +134,7 @@ export const BlogCreatePage = () => {
 										>
 											<Input
 												className='h-14 text-center text-2xl sm:text-3xl lg:text-4xl font-bold bg-transparent border-none focus-visible:ring-0 placeholder:text-muted-foreground/50'
-												placeholder='Заголовок статьи...'
+												placeholder={t('blog.create.titlePlaceholder', 'Article title...')}
 												{...field}
 											/>
 										</GenerateIcon>
@@ -135,13 +144,12 @@ export const BlogCreatePage = () => {
 							)}
 						/>
 
-						{/* Метаданные */}
 						<div className='flex w-full justify-between items-center mt-4 gap-4'>
 							<div className='flex text-nowrap items-center space-x-2 text-foreground/60 text-sm'>
 								<span className='font-medium'>LiiChar</span>
 								<span>·</span>
 								<time dateTime={new Date().toISOString()}>
-									{getDate(new Date().toISOString())}
+									{getDate(new Date().toISOString(), lang)}
 								</time>
 							</div>
 							<Separator className='flex-1' />
@@ -149,18 +157,17 @@ export const BlogCreatePage = () => {
 					</CardHeader>
 
 					<CardContent className='px-6 space-y-6'>
-						{/* Контент */}
 						<FormField
 							control={form.control}
 							name='content'
 							render={({ field }) => (
 								<FormItem>
 									<FormLabel className='text-sm font-medium'>
-										Содержание статьи
+										{t('blog.create.contentLabel', 'Article content')}
 									</FormLabel>
 									<FormControl>
 										<MarkdownEditor
-											placeholder='Начните писать вашу статью...'
+											placeholder={t('blog.create.contentPlaceholder', 'Start writing your article...')}
 											className='min-h-[300px]'
 											{...field}
 										/>
@@ -170,7 +177,6 @@ export const BlogCreatePage = () => {
 							)}
 						/>
 
-						{/* Теги */}
 						<FormField
 							control={form.control}
 							name='tags'
@@ -178,17 +184,17 @@ export const BlogCreatePage = () => {
 								<FormItem>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<Hash className='w-4 h-4' />
-										Теги
+										{t('blog.create.tagsLabel', 'Tags')}
 									</FormLabel>
 									<FormControl>
 										<Input
-											placeholder='react, nextjs, typescript...'
+											placeholder={t('blog.create.tagsPlaceholder', 'react, nextjs, typescript...')}
 											className='bg-background/50'
 											{...field}
 										/>
 									</FormControl>
 									<p className='text-xs text-muted-foreground'>
-										Разделяйте теги запятыми
+										{t('blog.create.tagsHint', 'Separate tags with commas')}
 									</p>
 									<FormMessage />
 								</FormItem>
@@ -196,30 +202,31 @@ export const BlogCreatePage = () => {
 						/>
 					</CardContent>
 
-					{/* Футер с кнопкой */}
 					<div className='px-6 py-4 border-t border-border/50 bg-muted/30 rounded-b-xl'>
 						<div className='flex items-center justify-between'>
 							<p className='text-sm text-muted-foreground'>
 								{watchTitle && watchContent ? (
-									<span className='text-green-500'>✓ Готово к публикации</span>
+									<span className='text-green-500'>
+										✓ {t('blog.create.readyToPublish', 'Ready to publish')}
+									</span>
 								) : (
-									<span>Заполните обязательные поля</span>
+									<span>{t('blog.create.fillRequired', 'Fill in required fields')}</span>
 								)}
 							</p>
-							<Button 
-								type='submit' 
+							<Button
+								type='submit'
 								disabled={isSubmitting}
 								className='gap-2'
 							>
 								{isSubmitting ? (
 									<>
 										<Loader2 className='w-4 h-4 animate-spin' />
-										Создание...
+										{t('blog.create.creating', 'Creating...')}
 									</>
 								) : (
 									<>
 										<Send className='w-4 h-4' />
-										Опубликовать
+										{t('blog.create.button', 'Publish')}
 									</>
 								)}
 							</Button>

@@ -4,12 +4,16 @@ import { db } from '@/db/db';
 import { likes } from '@/db/tables/like';
 import { and, eq, count } from 'drizzle-orm';
 import { getCurrentUser } from '../auth/login';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
-export const removeLike = async (blogId: number) => {
+export const removeLike = async (blogId: number, lang: Lang = 'ru') => {
+	const t = await createServerTranslator(lang);
+
 	try {
 		const user = await getCurrentUser();
 		if (!user) {
-			throw new Error('Not authenticated');
+			throw new Error(t('error.auth.notAuthenticated', 'Not authenticated'));
 		}
 
 		await db
@@ -24,6 +28,6 @@ export const removeLike = async (blogId: number) => {
 		return false;
 	} catch (error) {
 		console.error('[REMOVE LIKE ERROR]', error);
-		throw new Error('Не удалось удалить лайк');
+		throw new Error(t('error.like.removeFailed', 'Failed to remove the like'));
 	}
 };

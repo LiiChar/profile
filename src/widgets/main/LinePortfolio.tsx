@@ -245,7 +245,7 @@ export const Portfolio = React.memo(() => {
 						<p className="
 							text-sm text-[var(--site-muted)]
 						">
-							Проекты пока не добавлены.
+							<Text text="project.empty" />
 						</p>
 					</div>
 				)}

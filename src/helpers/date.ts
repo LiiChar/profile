@@ -91,60 +91,35 @@ export const getMonthDayFromDayOfYear = (year: number, dayOfYear: number) => {
 
 	return [month, day];
 };
-export const getTimeAgo = (date: Date | string) => {
+export const getTimeAgo = (
+	date: Date | string,
+	lang: 'en' | 'ru' = 'ru',
+) => {
 	const now = new Date();
 	const messageTime = new Date(date);
 
 	const timeDifference = now.getTime() - messageTime.getTime();
-	const seconds = Math.floor(timeDifference / 1000);
-	const minutes = Math.floor(seconds / 60) + new Date().getTimezoneOffset();
+	const seconds = Math.max(0, Math.floor(timeDifference / 1000));
+	const minutes = Math.floor(seconds / 60);
 	const hours = Math.floor(minutes / 60);
 	const days = Math.floor(hours / 24);
+	const weeks = Math.floor(days / 7);
 	const months = Math.floor(days / 30);
 	const years = Math.floor(days / 365);
 
-	if (years > 0) {
-		return `${years} ${getRussianPlural(years, ['год', 'года', 'лет'])} назад`;
-	} else if (months > 0) {
-		return `${months} ${getRussianPlural(months, [
-			'месяц',
-			'месяца',
-			'месяцев',
-		])} назад`;
-	} else if (days > 7) {
-		const weeks = Math.floor(days / 7);
-		return `${weeks} ${getRussianPlural(weeks, [
-			'неделю',
-			'недели',
-			'недель',
-		])} назад`;
-	} else if (days > 0) {
-		return `${days} ${getRussianPlural(days, ['день', 'дня', 'дней'])} назад`;
-	} else if (hours > 0) {
-		return `${hours} ${getRussianPlural(hours, [
-			'час',
-			'часа',
-			'часов',
-		])} назад`;
-	} else if (minutes > 0) {
-		return `${minutes} ${getRussianPlural(minutes, [
-			'минуту',
-			'минуты',
-			'минут',
-		])} назад`;
-	} else {
-		return 'меньше минуты назад';
-	}
-};
+	const formatter = new Intl.RelativeTimeFormat(
+		lang === 'ru' ? 'ru-RU' : 'en-US',
+		{ numeric: 'always' },
+	);
 
-function getRussianPlural(number: number, titles: [string, string, string]) {
-	const cases = [2, 0, 1, 1, 1, 2];
-	return titles[
-		number % 100 > 4 && number % 100 < 20
-			? 2
-			: cases[number % 10 < 5 ? number % 10 : 5]
-	];
-}
+	if (years > 0) return formatter.format(-years, 'year');
+	if (months > 0) return formatter.format(-months, 'month');
+	if (weeks > 0) return formatter.format(-weeks, 'week');
+	if (days > 0) return formatter.format(-days, 'day');
+	if (hours > 0) return formatter.format(-hours, 'hour');
+	if (minutes > 0) return formatter.format(-minutes, 'minute');
+	return formatter.format(-Math.max(seconds, 1), 'second');
+};
 
 export const timer = async (time: number) => {
 	return new Promise(res => {

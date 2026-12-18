@@ -1,8 +1,8 @@
 'use client';
 import { cn } from '@/lib/utils';
-import React, { useEffect, useState, useRef, useLayoutEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Separator } from '@/components/ui/separator';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 export type ArticleNavProps = {
 	targetSelect: string;
@@ -86,13 +86,11 @@ const getHeaders = (root: Element): ArticleNav[] => {
 	activeId,
 	onClick,
 	level = 0,
-	expanded = false,
 }: {
 	items: ArticleNav[];
 	activeId: string;
 	onClick: (id: string) => (e: React.MouseEvent) => void;
 	level?: number;
-	expanded?: boolean;
 }) => {
 	return (
 		<div>
@@ -102,27 +100,12 @@ const getHeaders = (root: Element): ArticleNav[] => {
 						href={`#${item.id}`}
 						onClick={onClick(item.id)}
 						className={cn(
-							'!hidden group-hover:!block text-sm line-clamp-1 leading-tight text-foreground/60 hover:text-foreground transition-colors ease-in-bounce duration-150 xl:pl-2 xl:border-l-2 max-xl:pr-2 max-xl:border-r-2 border-transparent py-[2px] no-underline hover:scale-y-105',
-							item.id === activeId && 'text-foreground font-medium'
+							'block text-sm leading-tight text-[var(--site-muted)] hover:text-[var(--site-foreground)] transition-colors duration-150 border-l-2 border-transparent py-1.5 pl-3 no-underline',
+							item.id === activeId && 'text-[var(--site-foreground)] font-medium border-[var(--site-accent)]'
 						)}
 						style={{ paddingLeft: `${level * 10 + 8}px` }}
 					>
 						{item.title}
-					</a>
-					<a
-						href={`#${item.id}`}
-						onClick={onClick(item.id)}
-						className={cn(
-							'!flex group-hover:!hidden text-sm line-clamp-1 leading-tight text-foreground/60 hover:text-foreground transition-colors duration-150  xl:pl-2  xl:border-l-2 max-xl:pr-2 max-xl:border-r-2 border-transparent py-[2px]	max-xl:justify-end',
-							item.id === activeId && 'text-foreground font-medium'
-						)}
-					>
-						<Separator
-							style={{
-								width: `${level - level * 4 + 12}px`,
-								height: `${item.height - item.height * 0.7}px`,
-							}}
-						/>
 					</a>
 					{item.children.length > 0 && (
 						<RenderTree
@@ -130,7 +113,6 @@ const getHeaders = (root: Element): ArticleNav[] => {
 							activeId={activeId}
 							onClick={onClick}
 							level={level + 1}
-							expanded={expanded}
 						/>
 					)}
 				</div>
@@ -142,11 +124,10 @@ const getHeaders = (root: Element): ArticleNav[] => {
 export default function ArticleNav({ targetSelect, ...attr }: ArticleNavProps) {
 	const [articles, setArticles] = useState<ArticleNav[]>([]);
 	const [activeId, setActiveId] = useState('');
-	const [expanded, setExpanded] = useState(false);
-	const [indicatorStyle, setIndicatorStyle] = useState({ top: 0, height: 0 });
 	const headersRef = useRef<HTMLElement[]>([]);
-	const navRef = useRef<HTMLElement>(null);
 	const activeIdRef = useRef('');
+	const { dict } = useDictionary();
+	const noHeadingsLabel = (getFromDict(dict, 'common.noHeadings') as string) || 'No headings';
 
 	useEffect(() => {
 		const rootNode = document.querySelector(targetSelect);
@@ -232,21 +213,6 @@ export default function ArticleNav({ targetSelect, ...attr }: ArticleNavProps) {
 		};
 	}, [targetSelect]);
 
-	useLayoutEffect(() => {
-		if (!activeId || !navRef.current) return;
-
-		const navEl = navRef.current;
-		const activeEl = navEl.querySelector(`#${CSS.escape(`nav-${activeId.replace(/"/g, '')}`)}`) as HTMLElement;
-
-		if (activeEl) {
-			const navRect = navEl.getBoundingClientRect();
-			const activeRect = activeEl.getBoundingClientRect();
-			const top = activeRect.top - navRect.top;
-			const height = activeRect.height;
-			setIndicatorStyle({ top, height });
-		}
-	}, [activeId, expanded, articles]);
-
 	const handleClick = (id: string) => (e: React.MouseEvent) => {
 		e.preventDefault();
 		const el = document.getElementById(id);
@@ -261,39 +227,19 @@ export default function ArticleNav({ targetSelect, ...attr }: ArticleNavProps) {
 	return (
 		<aside
 			{...attr}
-			className={cn(
-				'article-nav max-w-64 overflow-auto shrink-0 transition-transform duration-150',
-				expanded && '-translate-x-[6px] article-nav-expanded',
-				attr.className
-			)}
+			className={cn('article-nav max-w-64 shrink-0', attr.className)}
 		>
-			{/* {activeId && !expanded && <div className='pl-2 pb-2 text-sm'>{activeId}</div>} */}
-			<nav
-				ref={navRef}
-				className={cn(
-					'relative xl:border-l scrollbar-transparent overflow-hidden max-h-[70vh]  max-xl:border-r border-foreground/20 group',
-					expanded &&
-						'max-xl:bg-background/60 max-xl:py-2 max-xl:rounded-md max-xl:backdrop-blur-lg'
-				)}
-				onMouseEnter={() => setExpanded(true)}
-				onMouseLeave={() => setExpanded(false)}
-			>
+			<nav className='relative max-h-[calc(100vh-10rem)] overflow-y-auto border-l border-[var(--site-border)] scrollbar-transparent'>
 				{articles.length > 0 ? (
 					<RenderTree
 						items={articles}
 						activeId={activeId}
 						onClick={handleClick}
-						expanded={expanded}
 					/>
 				) : (
-					<p className='text-sm text-muted-foreground pl-4'>Нет заголовков</p>
+					<p className='text-sm text-muted-foreground pl-4'>{noHeadingsLabel}</p>
 				)}
-				<motion.div
-					className='absolute bg-primary rounded-full max-xl:right-[-1px] xl:left-[-1px]'
-					style={{ width: '3px' }}
-					animate={{ top: indicatorStyle.top, height: indicatorStyle.height }}
-					transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-				/>
+
 			</nav>
 		</aside>
 	);

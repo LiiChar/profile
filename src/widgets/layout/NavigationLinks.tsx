@@ -7,9 +7,14 @@ import { Rounded } from '@/components/animation/Rounded/rounded';
 import { cn } from '@/lib/utils';
 import { Text } from '@/components/ui/text-client';
 import { PlusCircle } from 'lucide-react';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 export const NavigationLinks = ({isAdmin}: {isAdmin?: boolean}) => {
 	const pathname = usePathname();
+	const { dict } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 
 	const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}/, '') || '/';
 	const localeMatch = pathname.match(/^\/([a-z]{2})(?:\/|$)/);
@@ -33,7 +38,7 @@ export const NavigationLinks = ({isAdmin}: {isAdmin?: boolean}) => {
 	};
 
 	return (
-		<nav className='flex items-center' aria-label='Main navigation'>
+		<nav className='flex items-center' aria-label={t('layout.mainNavigation', 'Main navigation')}>
 			{isAdmin && (
 				<>
 					<Link
@@ -41,7 +46,7 @@ export const NavigationLinks = ({isAdmin}: {isAdmin?: boolean}) => {
 						className={cn(
 							'relative transition-all uration-300 hover:scale-105'
 						)}
-						aria-label='Create new project'
+						aria-label={t('layout.createProject', 'Create new project')}
 					>
 						<PlusCircle size={16} />
 					</Link>
@@ -75,7 +80,7 @@ export const NavigationLinks = ({isAdmin}: {isAdmin?: boolean}) => {
 				)}
 			/>
 
-			<Link href={withLocale('/')} className='flex items-center' aria-label='Home'>
+			<Link href={withLocale('/')} className='flex items-center' aria-label={t('layout.home', 'Home')}>
 				<Rounded
 					className={cn(
 						'h-9 w-9 my-[4px] flex items-center justify-center text-lg transition-all duration-500'
@@ -118,7 +123,7 @@ export const NavigationLinks = ({isAdmin}: {isAdmin?: boolean}) => {
 						className={cn(
 							'relative transition-all uration-300 hover:scale-105'
 						)}
-						aria-label='Create new blog post'
+						aria-label={t('layout.createBlogPost', 'Create new blog post')}
 					>
 						<PlusCircle size={16} />
 					</Link>

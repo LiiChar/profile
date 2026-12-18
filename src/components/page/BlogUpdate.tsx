@@ -20,38 +20,50 @@ import { toast } from 'sonner';
 import { updateBlog } from '@/action/blog/update';
 import { useRouter } from 'next/navigation';
 import { ImageUpload } from '../ui/image-upload';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
-const formUpdateBlogSchema = z.object({
-	title: z.string().min(2, {
-		message: 'Название должно быть менее 10 симовлов.',
-	}),
-	content: z.string().min(10, {
-		message: 'Содержание не должно быть менее 10 символов.',
-	}),
-	image: z.string().optional(),
-});
+const createFormSchema = (t: (key: string, fallback: string) => string) =>
+	z.object({
+		title: z.string().min(2, {
+			message: t('blog.update.validation.titleMin', 'Title must be at least 2 characters'),
+		}),
+		content: z.string().min(10, {
+			message: t('blog.update.validation.contentMin', 'Content must be at least 10 characters'),
+		}),
+		image: z.string().optional(),
+	});
 
 export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 	const { content, user, title, createdAt, tags } = blog;
 	const router = useRouter();
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 
-	const form = useForm<z.infer<typeof formUpdateBlogSchema>>({
-		resolver: zodResolver(formUpdateBlogSchema),
+	const formSchema = createFormSchema(t);
+	type FormValues = z.infer<typeof formSchema>;
+
+	const form = useForm<FormValues>({
+		resolver: zodResolver(formSchema),
 		defaultValues: {
 			title,
 			content,
 		},
 	});
 
-	async function onSubmit(values: z.infer<typeof formUpdateBlogSchema>) {
+	async function onSubmit(values: FormValues) {
 		try {
-			await updateBlog({
-				...values,
-				userId: blog.userId,
-				id: blog.id,
-			});
+			await updateBlog(
+				{
+					...values,
+					userId: blog.userId,
+					id: blog.id,
+				},
+				lang,
+			);
 
-			toast.info(`Статья '${values.title}' была успешно изменена`);
+			toast.success(t('blog.update.success', 'Article updated'));
 			router.push(`/blog/${blog.id}`);
 		} catch (error) {
 			if (error instanceof Error) {
@@ -86,15 +98,11 @@ export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 								</FormItem>
 							)}
 						/>
-						{/* Метаданные */}
 						<div className='flex w-full justify-between items-center mt-4 gap-4'>
 							<div className='flex text-nowrap items-center space-x-2  text-foreground/60 text-sm'>
-								<span
-								>
-									{user.name}
-								</span>
+								<span>{user.name}</span>
 								<span>·</span>
-								<time dateTime={createdAt}>{getDate(createdAt)}</time>
+								<time dateTime={createdAt}>{getDate(createdAt, lang)}</time>
 							</div>
 							<Separator className='px-3' />
 						</div>
@@ -102,15 +110,15 @@ export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 
 					<FormField
 						control={form.control}
-						name="image"
+						name='image'
 						render={({ field }) => (
-							<FormItem className="px-4 sm:px-6 lg:px-8 mb-6">
+							<FormItem className='px-4 sm:px-6 lg:px-8 mb-6'>
 								<FormControl>
 									<ImageUpload
-									inlinePreview={true}
+										inlinePreview={true}
 										defaultImage={field.value || undefined}
-										onSelect={(base64) => {
-											form.setValue("image", base64 ?? "");
+										onSelect={base64 => {
+											form.setValue('image', base64 ?? '');
 										}}
 									/>
 								</FormControl>
@@ -128,7 +136,7 @@ export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 									<FormItem className='w-full mb-4'>
 										<FormControl className='w-full'>
 											<MarkdownEditor
-												placeholder='Введите содержание'
+												placeholder={t('blog.update.contentPlaceholder', 'Enter the article content')}
 												className='w-full'
 												{...field}
 											/>
@@ -145,12 +153,12 @@ export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 							<div className='flex gap-1 text-foreground/60'>
 								{tags
 									.split(',')
-									.map(t => t.trim())
+									.map(tag => tag.trim())
 									.filter(Boolean)
-									.map((t, i, arr) => (
-										<div key={t} className='flex gap-1'>
-											<Link href={`/blog/tag/` + t} className='text-nowrap'>
-												{t}
+									.map((tag, i, arr) => (
+										<div key={tag} className='flex gap-1'>
+											<Link href={`/blog/tag/` + tag} className='text-nowrap'>
+												{tag}
 											</Link>
 											{i !== arr.length - 1 && (
 												<Separator orientation='vertical' />
@@ -159,9 +167,12 @@ export const BlogUpdatePage = ({ blog }: { blog: BlogWithUser }) => {
 									))}
 							</div>
 							<Separator />
-							<Button type='submit'>Сохранить</Button>
 						</div>
 					)}
+
+					<div className='flex justify-end px-4 sm:px-6 lg:px-8 pb-6'>
+						<Button type='submit'>{t('blog.update.save', 'Save')}</Button>
+					</div>
 				</Card>
 			</form>
 		</Form>

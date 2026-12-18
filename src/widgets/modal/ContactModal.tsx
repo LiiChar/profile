@@ -1,3 +1,5 @@
+'use client';
+
 import {
 	Dialog,
 	DialogContent,
@@ -9,20 +11,26 @@ import {
 import { ReactNode } from 'react';
 import { ContactForm } from '../form/ContactForm';
 import { cn } from '@/lib/utils';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
 type ContactModalProps = {
 	children?: ReactNode;
 } & React.ComponentProps<'div'>;
 
 export function ContactModal({ children, ...attr }: ContactModalProps) {
+	const { dict } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
+
 	return (
 		<Dialog>
 			<DialogTrigger asChild>{children}</DialogTrigger>
 			<DialogContent {...attr} className={cn('', attr.className)}>
 				<DialogHeader>
-					<DialogTitle>Отправить сообщение</DialogTitle>
+					<DialogTitle>{t('contact.modalTitle', 'Send a message')}</DialogTitle>
 					<DialogDescription className='leading-5'>
-						Отправьте сообщение на почту, ответ придёт через некоторое время
+						{t('contact.modalDescription', 'Send a message by email; you will get a reply shortly.')}
 					</DialogDescription>
 				</DialogHeader>
 				<ContactForm />

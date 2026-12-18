@@ -1,63 +1,62 @@
 'use client';
-import { Separator } from "@/components/ui/separator";
-import { Text } from "@/components/ui/text-client";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
+import { Separator } from '@/components/ui/separator';
+import { Text } from '@/components/ui/text-client';
+import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export const NavigationFooterLinks = () => {
-    const pathname = usePathname();
-  
-    const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}/, '') || '/';
-  
-    const isActive = (href: string): boolean => {
-      const normalizedHref = href === '/' ? '/' : href.replace(/\/$/, '');
-      if (normalizedHref === '/') {
-        return pathWithoutLocale === '/' || pathWithoutLocale === '';
-      }
-      return (
-        pathWithoutLocale.startsWith(normalizedHref + '/') ||
-        pathWithoutLocale === normalizedHref
-      );
-    };
+	const pathname = usePathname();
+	const localeMatch = pathname.match(/^\/([a-z]{2})(?:\/|$)/);
+	const locale = localeMatch?.[1];
+
+	const withLocale = (href: string) => {
+		if (!locale) return href;
+		if (href === '/') return `/${locale}`;
+		return `/${locale}${href}`;
+	};
+
+	const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}/, '') || '/';
+
+	const isActive = (href: string): boolean => {
+		const normalizedHref = href === '/' ? '/' : href.replace(/\/$/, '');
+		if (normalizedHref === '/') {
+			return pathWithoutLocale === '/' || pathWithoutLocale === '';
+		}
+		return (
+			pathWithoutLocale.startsWith(normalizedHref + '/') ||
+			pathWithoutLocale === normalizedHref
+		);
+	};
 
 	return (
-		<div className='text-center text-foreground/60 flex flex-row items-center justify-center text-sm'>
+		<div className='flex flex-row items-center justify-center gap-1 text-center text-sm text-[var(--site-muted)]'>
 			<Link
-				href='/resume'
+				href={withLocale('/resume')}
 				className={cn(
-					'relative text-sm border-[1px] border-transparent font-medium transition-all p-1 rounded-md no-underline duration-300 hover:border-foreground',
+					'relative rounded-md border border-transparent p-1 text-sm font-medium no-underline transition-all duration-300 hover:border-[var(--site-border)]',
 					isActive('/resume') &&
-						' border-foreground hover:bg-foreground hover:text-background'
+						'border-[var(--site-border)] bg-[var(--site-foreground)] text-[var(--site-background)]'
 				)}
 			>
 				<Text text='layout.footer.links.resume' />
 			</Link>
-			<Separator
-				orientation='vertical'
-				className={cn(
-					'!w-4 !h-[1px]',
-				)}
-			/>
-			<div className="px-1">
+			<Separator orientation='vertical' className='!h-[1px] !w-4' />
+			<div className='px-1'>
 				© {new Date().getFullYear()} <Text text='layout.footer.text' />
 			</div>
-			<Separator
-				orientation='vertical'
-				className={cn(
-					'!w-4 !h-[1px]',
-				)}
-			/>
+			<Separator orientation='vertical' className='!h-[1px] !w-4' />
 			<Link
-				href='/settings'
+				href={withLocale('/settings')}
 				className={cn(
-					'relative text-sm border-[1px] border-transparent font-medium transition-all p-1 rounded-md no-underline duration-300 hover:border-foreground',
+					'relative rounded-md border border-transparent p-1 text-sm font-medium no-underline transition-all duration-300 hover:border-[var(--site-border)]',
 					isActive('/settings') &&
-						' border-foreground hover:bg-foreground hover:text-background'
+						'border-[var(--site-border)] bg-[var(--site-foreground)] text-[var(--site-background)]'
 				)}
 			>
 				<Text text='layout.footer.links.settings' />
 			</Link>
 		</div>
 	);
-}
+};

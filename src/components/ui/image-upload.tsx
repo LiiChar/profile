@@ -4,6 +4,8 @@ import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 interface ImageUploadProps {
 	defaultImage?: string;
@@ -18,6 +20,9 @@ export function ImageUpload({
 	className = '',
 	inlinePreview = false,
 }: ImageUploadProps) {
+	const { dict } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 	const [preview, setPreview] = useState<string | null>(defaultImage ?? null);
 	const [loading, setLoading] = useState(false);
 	const [dragActive, setDragActive] = useState(false);
@@ -50,7 +55,7 @@ export function ImageUpload({
 
 	const processFile = async (file: File) => {
 		if (!file.type.startsWith('image/')) {
-			alert('Пожалуйста, выбери изображение');
+			alert(t('common.selectImage', 'Please select an image'));
 			return;
 		}
 
@@ -124,13 +129,13 @@ export function ImageUpload({
 					<div className='absolute w-14 h-14 left-0'>
 						<Image
 							src={preview}
-							alt='preview small'
+							alt={t('common.replaceImage', 'Preview')}
 							fill
 							className='object-cover  rounded-md animate-fadeIn'
 						/>
 					</div>
 				)}
-				{inlinePreview ? 'Заменить изображение' : 'Загрузить'}
+				{inlinePreview ? t('common.replaceImage','Replace image') : t('common.upload','Upload')}
 			</Button>
 
 			{/* Большое предпросмотрное изображение */}
@@ -141,7 +146,7 @@ export function ImageUpload({
 						ratioClass
 					)}
 				>
-					<Image src={preview} alt='Preview' fill className='object-contain' />
+					<Image src={preview} alt={t('common.upload','Preview')} fill className='object-contain' />
 				</div>
 			)}
 		</div>

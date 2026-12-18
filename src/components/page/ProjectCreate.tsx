@@ -23,41 +23,50 @@ import { getDate } from '@/helpers/date';
 import { validateUrl } from '@/helpers/url';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { 
-	FolderKanban, 
-	Link2, 
-	Image as ImageIcon, 
-	User, 
-	Github, 
-	FileText, 
+import {
+	FolderKanban,
+	Link2,
+	Image as ImageIcon,
+	User,
+	Github,
+	FileText,
 	Hash,
 	Loader2,
 	Rocket,
 	ExternalLink
 } from 'lucide-react';
 import { useState } from 'react';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
-const formCreateProjectSchema = z.object({
-	title: z
-		.string()
-		.min(2, { message: 'Название должно быть не менее 2 символов' }),
-	image: z.string().optional(),
-	author: z.string().optional(),
-	repoName: z.string().optional(),
-	url: z.string().optional(),
-	description: z.string().optional(),
-	content: z
-		.string()
-		.min(10, { message: 'Описание должно быть не менее 10 символов' }),
-	tags: z.string().optional(),
-});
+const createFormSchema = (t: (key: string, fallback: string) => string) =>
+	z.object({
+		title: z
+			.string()
+			.min(2, { message: t('project.create.validation.titleMin', 'Title must be at least 2 characters') }),
+		image: z.string().optional(),
+		author: z.string().optional(),
+		repoName: z.string().optional(),
+		url: z.string().optional(),
+		description: z.string().optional(),
+		content: z
+			.string()
+			.min(10, { message: t('project.create.validation.contentMin', 'Description must be at least 10 characters') }),
+		tags: z.string().optional(),
+	});
 
 export const ProjectCreatePage = () => {
 	const router = useRouter();
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	
-	const form = useForm<z.infer<typeof formCreateProjectSchema>>({
-		resolver: zodResolver(formCreateProjectSchema),
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
+
+	const formSchema = createFormSchema(t);
+	type FormValues = z.infer<typeof formSchema>;
+
+	const form = useForm<FormValues>({
+		resolver: zodResolver(formSchema),
 		defaultValues: {
 			title: '',
 			image: '',
@@ -70,14 +79,17 @@ export const ProjectCreatePage = () => {
 		},
 	});
 
-	async function onSubmit(values: z.infer<typeof formCreateProjectSchema>) {
+	async function onSubmit(values: FormValues) {
 		setIsSubmitting(true);
 		try {
-			const newProject = await createProject({
-				...values,
-				userId: 1,
-			});
-			toast.success(`Проект "${values.title}" успешно создан`);
+			const newProject = await createProject(
+				{
+					...values,
+					userId: 1,
+				},
+				lang,
+			);
+			toast.success(t('project.create.toast.success', 'Project created successfully'));
 			router.push(`/projects/${newProject.id}`);
 		} catch (error) {
 			if (error instanceof Error) toast.error(error.message);
@@ -95,23 +107,21 @@ export const ProjectCreatePage = () => {
 		<Form {...form}>
 			<form onSubmit={form.handleSubmit(onSubmit)} className='mt-4'>
 				<Card className='max-w-4xl mx-auto my-8 border border-border/50 shadow-xl bg-card/50 backdrop-blur-sm'>
-					{/* Заголовок страницы */}
 					<div className='px-6 pt-6 pb-4 border-b border-border/50'>
 						<div className='flex items-center gap-3'>
 							<div className='p-2 rounded-lg bg-primary/10'>
 								<FolderKanban className='w-5 h-5 text-primary' />
 							</div>
 							<div>
-								<h1 className='text-xl font-semibold'>Новый проект</h1>
+								<h1 className='text-xl font-semibold'>{t('project.create.title', 'New Project')}</h1>
 								<p className='text-sm text-muted-foreground'>
-									Добавьте новый проект в портфолио
+									{t('project.create.subtitle', 'Add a new project to your portfolio')}
 								</p>
 							</div>
 						</div>
 					</div>
 
 					<CardHeader className='px-6 pt-6'>
-						{/* Превью URL проекта */}
 						<FormField
 							control={form.control}
 							name='url'
@@ -119,24 +129,24 @@ export const ProjectCreatePage = () => {
 								<FormItem className='mb-6'>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<Link2 className='w-4 h-4' />
-										Ссылка на проект
+										{t('project.create.urlLabel', 'Project link')}
 									</FormLabel>
 									<FormControl>
 										<div className='space-y-3'>
 											<Input
-												placeholder='https://example.com'
+												placeholder={t('project.create.urlPlaceholder', 'https://example.com')}
 												className='bg-background/50'
 												{...field}
 											/>
-											{validateUrl(field.value) && (
+											{validateUrl(watchUrl) && (
 												<div className='relative rounded-lg overflow-hidden border border-border/50'>
 													<iframe
-														src={field.value}
+														src={watchUrl}
 														className='w-full aspect-video'
-														title='Превью проекта'
+														title={t('project.create.previewTitle', 'Project preview')}
 													/>
-													<a 
-														href={field.value} 
+													<a
+														href={watchUrl}
 														target='_blank'
 														rel='noopener noreferrer'
 														className='absolute top-2 right-2 p-2 bg-background/80 backdrop-blur-sm rounded-md hover:bg-background transition-colors'
@@ -152,7 +162,6 @@ export const ProjectCreatePage = () => {
 							)}
 						/>
 
-						{/* Заголовок проекта */}
 						<FormField
 							control={form.control}
 							name='title'
@@ -161,7 +170,7 @@ export const ProjectCreatePage = () => {
 									<FormControl>
 										<Input
 											className='h-14 text-center text-2xl sm:text-3xl lg:text-4xl font-bold bg-transparent border-none focus-visible:ring-0 placeholder:text-muted-foreground/50'
-											placeholder='Название проекта...'
+											placeholder={t('project.create.titlePlaceholder', 'Project name...')}
 											{...field}
 										/>
 									</FormControl>
@@ -170,17 +179,15 @@ export const ProjectCreatePage = () => {
 							)}
 						/>
 
-						{/* Метаданные */}
 						<div className='flex justify-between items-center text-sm text-foreground/60 gap-3'>
 							<span className='text-nowrap font-medium'>
-								LiiChar • {getDate(new Date().toISOString())}
+								LiiChar • {getDate(new Date().toISOString(), lang)}
 							</span>
 							<Separator className='flex-1' />
 						</div>
 					</CardHeader>
 
 					<CardContent className='px-6 space-y-6'>
-						{/* Обложка */}
 						<FormField
 							control={form.control}
 							name='image'
@@ -188,12 +195,12 @@ export const ProjectCreatePage = () => {
 								<FormItem>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<ImageIcon className='w-4 h-4' />
-										Обложка проекта
+										{t('project.create.imageLabel', 'Project cover')}
 									</FormLabel>
 									<FormControl>
 										<div className='space-y-3'>
 											<Input
-												placeholder='https://example.com/image.jpg'
+												placeholder={t('project.create.imagePlaceholder', 'https://example.com/image.jpg')}
 												className='bg-background/50'
 												{...field}
 											/>
@@ -201,7 +208,7 @@ export const ProjectCreatePage = () => {
 												<div className='relative rounded-lg overflow-hidden border border-border/50'>
 													<Image
 														src={watchImage}
-														alt='Обложка проекта'
+														alt={t('project.create.coverAlt', 'Project cover')}
 														width={800}
 														height={400}
 														className='w-full h-auto object-cover'
@@ -215,7 +222,6 @@ export const ProjectCreatePage = () => {
 							)}
 						/>
 
-						{/* Автор и репозиторий */}
 						<div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
 							<FormField
 								control={form.control}
@@ -224,11 +230,11 @@ export const ProjectCreatePage = () => {
 									<FormItem>
 										<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 											<User className='w-4 h-4' />
-											Автор
+											{t('project.create.authorLabel', 'Author')}
 										</FormLabel>
 										<FormControl>
 											<Input
-												placeholder='Ваше имя'
+												placeholder={t('project.create.authorPlaceholder', 'Your name')}
 												className='bg-background/50'
 												{...field}
 											/>
@@ -245,11 +251,11 @@ export const ProjectCreatePage = () => {
 									<FormItem>
 										<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 											<Github className='w-4 h-4' />
-											Репозиторий GitHub
+											{t('project.create.repoLabel', 'GitHub repository')}
 										</FormLabel>
 										<FormControl>
 											<Input
-												placeholder='username/repo-name'
+												placeholder={t('project.create.repoPlaceholder', 'username/repo-name')}
 												className='bg-background/50'
 												{...field}
 											/>
@@ -260,7 +266,6 @@ export const ProjectCreatePage = () => {
 							/>
 						</div>
 
-						{/* Краткое описание */}
 						<FormField
 							control={form.control}
 							name='description'
@@ -268,11 +273,11 @@ export const ProjectCreatePage = () => {
 								<FormItem>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<FileText className='w-4 h-4' />
-										Краткое описание
+										{t('project.create.descriptionLabel', 'Short description')}
 									</FormLabel>
 									<FormControl>
 										<textarea
-											placeholder='Опишите проект в нескольких предложениях...'
+											placeholder={t('project.create.descriptionPlaceholder', 'Describe the project in a few sentences...')}
 											className={cn(
 												'w-full min-h-[80px] resize-none rounded-lg p-3 text-sm',
 												'bg-background/50 border border-border/50',
@@ -289,20 +294,19 @@ export const ProjectCreatePage = () => {
 							)}
 						/>
 
-						{/* Полное описание */}
 						<FormField
 							control={form.control}
 							name='content'
 							render={({ field }) => (
 								<FormItem>
 									<FormLabel className='text-sm font-medium'>
-										Полное описание проекта
+										{t('project.create.contentLabel', 'Full project description')}
 									</FormLabel>
 									<FormControl>
-										<MarkdownEditor 
-											placeholder='Расскажите подробнее о проекте, используемых технологиях, особенностях реализации...'
+										<MarkdownEditor
+											placeholder={t('project.create.contentPlaceholder', 'Tell more about the project, technologies used, implementation details...')}
 											className='min-h-[200px]'
-											{...field} 
+											{...field}
 										/>
 									</FormControl>
 									<FormMessage />
@@ -310,7 +314,6 @@ export const ProjectCreatePage = () => {
 							)}
 						/>
 
-						{/* Теги */}
 						<FormField
 							control={form.control}
 							name='tags'
@@ -318,17 +321,17 @@ export const ProjectCreatePage = () => {
 								<FormItem>
 									<FormLabel className='flex items-center gap-2 text-sm font-medium'>
 										<Hash className='w-4 h-4' />
-										Технологии и теги
+										{t('project.create.tagsLabel', 'Technologies and tags')}
 									</FormLabel>
 									<FormControl>
 										<Input
-											placeholder='react, nextjs, typescript, tailwind...'
+											placeholder={t('project.create.tagsPlaceholder', 'react, nextjs, typescript, tailwind...')}
 											className='bg-background/50'
 											{...field}
 										/>
 									</FormControl>
 									<p className='text-xs text-muted-foreground'>
-										Разделяйте теги запятыми
+										{t('project.create.tagsHint', 'Separate tags with commas')}
 									</p>
 									<FormMessage />
 								</FormItem>
@@ -336,30 +339,31 @@ export const ProjectCreatePage = () => {
 						/>
 					</CardContent>
 
-					{/* Футер с кнопкой */}
 					<div className='px-6 py-4 border-t border-border/50 bg-muted/30 rounded-b-xl'>
 						<div className='flex items-center justify-between'>
 							<p className='text-sm text-muted-foreground'>
 								{watchTitle && watchContent ? (
-									<span className='text-green-500'>✓ Готово к публикации</span>
+									<span className='text-green-500'>
+										✓ {t('project.create.readyToPublish', 'Ready to publish')}
+									</span>
 								) : (
-									<span>Заполните обязательные поля</span>
+									<span>{t('project.create.fillRequired', 'Fill in required fields')}</span>
 								)}
 							</p>
-							<Button 
-								type='submit' 
+							<Button
+								type='submit'
 								disabled={isSubmitting}
 								className='gap-2'
 							>
 								{isSubmitting ? (
 									<>
 										<Loader2 className='w-4 h-4 animate-spin' />
-										Создание...
+										{t('project.create.creating', 'Creating...')}
 									</>
 								) : (
 									<>
 										<Rocket className='w-4 h-4' />
-										Опубликовать
+										{t('project.create.button', 'Publish')}
 									</>
 								)}
 							</Button>

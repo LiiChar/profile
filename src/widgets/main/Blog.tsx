@@ -50,7 +50,7 @@ export const Blog = async ({ lang }: { lang: Lang }) => {
 							" />
 
 							<span>
-								{String(blogs.length).padStart(2, '0')} ARTICLES
+								{String(blogs.length).padStart(2, '0')} <Text text="page.main.blog.articlesLabel" />
 							</span>
 						</div>
 					</div>
@@ -117,7 +117,7 @@ export const Blog = async ({ lang }: { lang: Lang }) => {
 											uppercase tracking-[0.16em]
 											text-[var(--site-subtle)]
 										">
-											Article
+											<Text text="blog.articleLabel" />
 										</span>
 									</div>
 								</div>

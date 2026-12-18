@@ -4,6 +4,8 @@ import { createLike } from '@/action/like/create';
 import { removeLike } from '@/action/like/remove';
 import { LikeType } from '@/db/tables/like';
 import { cn } from '@/lib/utils';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 import { Heart } from 'lucide-react';
 import React, { HTMLAttributes, useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -21,6 +23,9 @@ export const BlogLike = ({
 	size?: number;
 } & HTMLAttributes<HTMLDivElement>) => {
 	const [liked, setLiked] = useState(likes.some(l => l.userId === currentUserId));
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 
 	useEffect(() => {
 		setLiked(likes.some(l => l.userId === currentUserId));
@@ -28,7 +33,7 @@ export const BlogLike = ({
 
 	const handleLike = async () => {
 		if (!currentUserId || !blogId) {
-			toast('Требуется авторизация');
+			toast(t('blog.like.loginRequired', 'Sign in to like articles'));
 			return;
 		}
 
@@ -36,15 +41,15 @@ export const BlogLike = ({
 
 		try {
 			if (isUnliking) {
-				await removeLike(blogId);
+				await removeLike(blogId, lang);
 			} else {
-				await createLike(blogId);
+				await createLike(blogId, lang);
 			}
 			setLiked(!liked);
 			// router.refresh();
 		} catch (error) {
 			console.error('[LIKE ERROR]', error);
-			toast('Произошла ошибка при обновлении лайка');
+			toast(t('blog.like.error', 'Failed to update the like'));
 			setLiked(liked); // rollback
 		}
 	};

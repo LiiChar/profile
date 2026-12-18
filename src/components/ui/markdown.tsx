@@ -7,11 +7,16 @@ import { createLowlight, common } from 'lowlight'; // Твой lowlight-instance
 import { Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
 const lowlightInstance = createLowlight(common); // Фабрика, как мы обсуждали
 
 export function Markdown({ children }: { children: string }) {
 	const [copied, setCopied] = useState<string | null>(null);
+	const { dict } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
 
 	const handleCopy = async (code: string) => {
 		if (!code) return; // Защита от пустоты — что, если текст nested?
@@ -88,7 +93,9 @@ export function Markdown({ children }: { children: string }) {
 									'bg-secondary/40 hover:bg-secondary/20 border border-gray-600',
 									isCopied ? 'text-green-400 border-green-500' : 'text-gray-400'
 								)}
-								aria-label={isCopied ? 'Скопировано!' : 'Копировать код'}
+								aria-label={isCopied
+								? t('common.copied', 'Copied!')
+								: t('common.copyCode', 'Copy code')}
 							>
 								{isCopied ? (
 									<Check size={14} />

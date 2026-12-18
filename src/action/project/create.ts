@@ -4,6 +4,8 @@ import { db } from '@/db/db';
 import { projects } from '@/db/tables/project';
 import translate from 'google-translate-api-x';
 import { revalidatePath } from 'next/cache';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 const LANGS = ['ru', 'en'] as const;
 const parseTags = (tags?: string) =>
@@ -24,18 +26,21 @@ export const createProject = async (
 		description?: string;
 		tags?: string;
 		gallery?: any;
-	}
+	},
+	lang: Lang = 'ru',
 ) => {
+	const t = await createServerTranslator(lang);
+
 	if (!data.userId) {
-		throw Error('User ID is required');
+		throw Error(t('error.project.userRequired', 'A user is required'));
 	}
 
 	if (!data.title) {
-		throw Error('Title is required');
+		throw Error(t('error.project.titleRequired', 'A title is required'));
 	}
 
 	if (!data.content) {
-		throw Error('Content is required');
+		throw Error(t('error.project.contentRequired', 'Content is required'));
 	}
 
 	if (data.image) {
@@ -47,11 +52,12 @@ export const createProject = async (
 		data.image = imageBase64;
 	}
 
-	const resTitle = await translate(data.title, { to: 'en' });
-	const resContent = await translate(data.content, { to: 'en' });
-	const resDescription = data.description
-		? await translate(data.description, { to: 'en' })
-		: null;
+	const [resTitle, resContent, resDescription, resTags] = await Promise.all([
+		translate(data.title, { to: 'en' }),
+		translate(data.content, { to: 'en' }),
+		data.description ? translate(data.description, { to: 'en' }) : Promise.resolve(null),
+		data.tags ? translate(data.tags, { to: 'en' }) : Promise.resolve(null),
+	]);
 
 	const newProject = await db
 		.insert(projects)
@@ -70,14 +76,15 @@ export const createProject = async (
 				en: {
 					content: resContent.text,
 					title: resTitle.text,
-					description: resDescription ? resDescription.text : '',
+					description: resDescription?.text,
+					tags: resTags?.text,
 				},
 			},
 		})
 		.returning();
 
 	if (!newProject[0]) {
-		throw Error('Error creating project');
+		throw Error(t('error.project.createFailed', 'Failed to create the project. Please try again later'));
 	}
 
 	const projectId = newProject[0].id;

@@ -1,35 +1,30 @@
 import Link from "next/link";
-import { Button } from "./button";
 import { ArrowLeft } from "lucide-react";
+import { Text } from "./text-server";
 
 type BackwardLinkProps = {
 	href: string;
-} & React.HTMLAttributes<HTMLButtonElement>;
+} & React.HTMLAttributes<HTMLAnchorElement>;
 
 export const BackwardLink = ({ href, ...attr }: BackwardLinkProps) => {
 	return (
 		<Link
-			className='
-          fixed
-          bottom-4
-					lg:translate-x-full
-					lg:right-[calc(50%-384px)]
-					right-4
-          z-50
-        '
+			{...attr}
 			href={href}
+			className='
+				inline-flex w-fit items-center gap-2 rounded-md
+				border border-[var(--site-border)]
+				px-3 py-2 text-sm font-medium
+				text-[var(--site-muted)]
+				transition-colors duration-200
+				hover:border-[var(--site-accent)]/40
+				hover:text-[var(--site-foreground)]
+				focus-visible:outline-none focus-visible:ring-2
+				focus-visible:ring-[var(--site-accent)]
+			'
 		>
-			<Button
-				{...attr}
-				variant='outline'
-				className='
-          p-2
-					h-[36px]
-					w-[36px]
-        '
-			>
-				<ArrowLeft />
-			</Button>
+			<ArrowLeft className='h-4 w-4' />
+			<span><Text text='common.back' /></span>
 		</Link>
 	);
 };

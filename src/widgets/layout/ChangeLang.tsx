@@ -3,6 +3,8 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { setCookie } from 'cookies-next';
 import dynamic from 'next/dynamic';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 const SwitchDetail = dynamic(
 	() => import('@/components/ui/switch-detail.js').then(mod => mod.default),
@@ -15,7 +17,11 @@ export default function LanguageSwitcher() {
 	const pathname = usePathname();
 	const router = useRouter();
 
-	const currentLang = pathname.split('/')[1] || 'ru'; // если локали нет — берём дефолт
+	const currentLang = pathname.split('/')[1] || 'ru';
+	const { dict } = useDictionary();
+	const label = currentLang === 'ru'
+		? (getFromDict(dict, 'changeLang.switchToEnglish') as string)
+		: (getFromDict(dict, 'changeLang.switchToRussian') as string);
 
 	const switchLanguage = async () => {
 		const newLang = currentLang === 'ru' ? 'en' : 'ru';
@@ -36,7 +42,7 @@ export default function LanguageSwitcher() {
 		<div
 			onClick={switchLanguage}
 			className='group'
-			aria-label={`${currentLang === 'ru' ? 'Switch to English' : 'Переключить на русский'} (currently ${currentLang.toUpperCase()})`}
+			aria-label={`${label || ''} (${currentLang.toUpperCase()})`}
 			role="button"
 		>
 			<SwitchDetail

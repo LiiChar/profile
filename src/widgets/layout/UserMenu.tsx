@@ -1,5 +1,6 @@
 import { getCurrentUser } from '@/action/auth/login';
 import Link from 'next/link';
+import { Text } from '@/components/ui/text-server';
 
 export const UserMenu = async () => {
 	const user = await getCurrentUser();
@@ -7,7 +8,7 @@ export const UserMenu = async () => {
 	if (!user) {
 		return (
 			<Link href="/login" className="text-sm font-medium hover:text-primary">
-				Войти
+				<Text text='layout.userMenu.login' />
 			</Link>
 		);
 	}
@@ -16,7 +17,7 @@ export const UserMenu = async () => {
 		<div className="flex items-center gap-4">
 			<span className="text-sm">{user.name}</span>
 			<Link href="/settings" className="text-sm hover:text-primary">
-				Настройки
+				<Text text='layout.userMenu.settings' />
 			</Link>
 		</div>
 	);

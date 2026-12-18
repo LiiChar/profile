@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { login } from '@/action/auth/login';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 export const LoginForm = () => {
 	const [loading, setLoading] = useState(false);
@@ -15,6 +17,8 @@ export const LoginForm = () => {
 		password: ''
 	});
 	const router = useRouter();
+	const { dict } = useDictionary();
+	const t = (k: string, fb: string) => (getFromDict(dict, k) as string) || fb;
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -24,11 +28,11 @@ export const LoginForm = () => {
 			const result = await login(formData);
 			if (result.success) {
 				localStorage.setItem('user', JSON.stringify(result.user));
-				toast('Успешный вход!');
+				toast(t('auth.login.success', 'Signed in successfully!'));
 				router.refresh();
 			}
 		} catch (error: any) {
-			toast(error.message || 'Ошибка входа');
+			toast(error.message || t('auth.login.error', 'Sign-in error'));
 		} finally {
 			setLoading(false);
 		}
@@ -44,7 +48,7 @@ export const LoginForm = () => {
 	return (
 		<form onSubmit={handleSubmit} className='space-y-4 max-w-md mx-auto'>
 			<div>
-				<Label htmlFor='username'>Логин</Label>
+				<Label htmlFor='name'>{t('auth.login.nameLabel', 'Name')}</Label>
 				<Input
 					id='name'
 					name='name'
@@ -52,11 +56,11 @@ export const LoginForm = () => {
 					required
 					value={formData.name}
 					onChange={handleChange}
-					placeholder='Ваш логин'
+					placeholder={t('auth.login.namePlaceholder', 'Your name')}
 				/>
 			</div>
 			<div>
-				<Label htmlFor='password'>Пароль</Label>
+				<Label htmlFor='password'>{t('auth.login.passwordLabel', 'Password')}</Label>
 				<Input
 					id='password'
 					name='password'
@@ -64,11 +68,11 @@ export const LoginForm = () => {
 					required
 					value={formData.password}
 					onChange={handleChange}
-					placeholder='Ваш пароль'
+					placeholder={t('auth.login.passwordPlaceholder', 'Your password')}
 				/>
 			</div>
 			<Button loading={loading} type='submit' disabled={loading} className='w-full'>
-				{loading ? 'Вход...' : 'Войти'}
+				{loading ? t('auth.login.submitting', 'Signing in...') : t('auth.login.submit', 'Sign in')}
 			</Button>
 		</form>
 	);

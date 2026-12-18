@@ -5,12 +5,16 @@ import { likes } from '@/db/tables/like';
 import { and, eq, count } from 'drizzle-orm';
 import { getCurrentUser } from '../auth/login';
 import { addMetric } from '../metrics/addMetric';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
-export const createLike = async (blogId: number) => {
+export const createLike = async (blogId: number, lang: Lang = 'ru') => {
+	const t = await createServerTranslator(lang);
+
 	try {
 		const user = await getCurrentUser();
 		if (!user) {
-			throw new Error('Not authenticated');
+			throw new Error(t('error.auth.notAuthenticated', 'Not authenticated'));
 		}
 
 		const data = { userId: user.id, blogId };
@@ -33,6 +37,6 @@ export const createLike = async (blogId: number) => {
 		return true;
 	} catch (error) {
 		console.error('[CREATE LIKE ERROR]', error);
-		throw new Error('Не удалось поставить лайк');
+		throw new Error(t('error.like.createFailed', 'Failed to add the like'));
 	}
 };

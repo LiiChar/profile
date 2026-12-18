@@ -1,3 +1,4 @@
+'use client';
 
 import React from 'react';
 import Image from 'next/image';
@@ -7,7 +8,10 @@ import { ArrowUpRight } from 'lucide-react';
 import { ProjectType } from '@/db/tables/project';
 import { DEFAULT_IMAGE } from '@/const/image';
 import { getUrl } from '@/helpers/url';
+import { getFromDict } from '@/helpers/i18n-client';
 import { cn } from '@/lib/utils';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { Lang } from '@/types/i18n';
 
 import { TagList } from '@/components/tag/TagList';
 import { Content } from '../text/Content';
@@ -24,8 +28,8 @@ type ProjectCardComponentProps = ProjectCardProps & {
 	variant?: ProjectCardVariant;
 };
 
-const getProjectHref = (project: ProjectType) =>
-	`/projects/${project.id}`;
+const getProjectHref = (project: ProjectType, lang: Lang = 'en') =>
+	`/${lang}/projects/${project.id}`;
 
 const getProjectImage = (project: ProjectType) =>
 	project.image ? getUrl(project.image) : DEFAULT_IMAGE;
@@ -50,7 +54,10 @@ const ProjectCardContent = ({
 	variant,
 	...props
 }: ProjectCardProps & { variant: ProjectCardVariant }) => {
-	const projectHref = link ?? getProjectHref(project);
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
+	const projectHref = link ?? getProjectHref(project, lang);
 
 	return (
 		<article
@@ -63,7 +70,7 @@ const ProjectCardContent = ({
 			{/* Cover */}
 			<Link
 				href={projectHref}
-				aria-label={`Открыть проект ${project.title}`}
+				aria-label={`${t('project.openAria', 'Open project')} ${project.title}`}
 				className="
 					group/image relative block
 					aspect-[16/10] w-full
@@ -142,8 +149,8 @@ const ProjectCardContent = ({
 				">
 					<span>
 						{variant === 'background'
-							? 'Featured project'
-							: 'Project'}
+							? t('project.card.featured', 'Featured project')
+							: t('project.card.default', 'Project')}
 					</span>
 
 					<span
@@ -155,7 +162,10 @@ const ProjectCardContent = ({
 					/>
 
 					<span>
-						{project.tags?.length ?? 0} technologies
+						{project.tags
+							? project.tags.split(',').filter(Boolean).length
+							: 0}{' '}
+						{t('project.card.technologies', 'technologies')}
 					</span>
 				</div>
 
@@ -228,7 +238,7 @@ const ProjectCardContent = ({
 							focus-visible:ring-offset-2
 						"
 					>
-						<span>View project</span>
+						<span>{t('project.card.view', 'View project')}</span>
 
 						<ArrowUpRight className="
 							h-3.5 w-3.5

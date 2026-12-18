@@ -14,26 +14,28 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import Portal from '@/components/ui/portal';
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 const MainComponents = {
 	hero: {
-		title: 'Главная',
+		title: 'navigation.home',
 		icon: <Monitor className="h-5 w-5" />,
 	},
 	experience: {
-		title: 'Опыт',
+		title: 'navigation.experience',
 		icon: <BriefcaseBusiness className="h-5 w-5" />,
 	},
 	knowledge: {
-		title: 'Навыки',
+		title: 'navigation.skills',
 		icon: <Brain className="h-5 w-5" />,
 	},
 	portfolio: {
-		title: 'Портфолио',
+		title: 'navigation.portfolio',
 		icon: <LayoutDashboard className="h-5 w-5" />,
 	},
 	blog: {
-		title: 'Блог',
+		title: 'navigation.blog',
 		icon: <Book className="h-5 w-5" />,
 	},
 } as const;
@@ -54,6 +56,8 @@ export const Navigation = React.memo(
 			useState<ComponentKey>('hero');
 
 		const reduceMotion = useReducedMotion();
+		const { dict } = useDictionary();
+		const tr = (key: string) => (getFromDict(dict, key) as string) || key;
 
 		const componentEntries = useMemo(
 			() =>
@@ -183,7 +187,7 @@ export const Navigation = React.memo(
 
 				<Portal>
 					<aside
-						aria-label="Навигация по разделам"
+						aria-label={tr("navigation.ariaLabel")}
 						className="
 							group fixed top-1/2 -translate-y-1/2 right-4 min-[980px]:right-[calc((100%-896px)/4)] translate-x-3 z-[100]
 							hidden
@@ -238,7 +242,7 @@ export const Navigation = React.memo(
 														backdrop-blur-xl
 													"
 												>
-													{title}
+													{tr(title)}
 												</span>
 											</div>
 
@@ -249,7 +253,7 @@ export const Navigation = React.memo(
 												aria-current={
 													isActive ? 'location' : undefined
 												}
-												aria-label={`Перейти к разделу ${title}`}
+												aria-label={`${tr("navigation.goTo")} ${tr(title)}`}
 												title={title}
 												className={cn(
 													'relative z-10 flex h-10 w-10',

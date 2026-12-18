@@ -1,6 +1,8 @@
 'use server';
 
 import { randomUUID } from 'crypto';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 type GigaMessage = {
 	role: 'system' | 'user' | 'assistant' | 'function';
@@ -22,7 +24,8 @@ class GigaChat {
 	//-------------------------------------
 	// Получение токена
 	//-------------------------------------
-	private async fetchToken() {
+	private async fetchToken(lang: Lang = 'ru') {
+		const t = await createServerTranslator(lang);
 		const rqUid = randomUUID();
 
 		const res = await fetch(
@@ -43,7 +46,9 @@ class GigaChat {
 
 		if (!res.ok) {
 			const body = await res.text();
-			throw new Error(`Не удалось получить токен: ${res.status} — ${body}`);
+			throw new Error(
+				`${t('error.generate.tokenFailed', 'Failed to obtain token')}: ${res.status} — ${body}`,
+			);
 		}
 
 		const data = await res.json();
@@ -53,12 +58,12 @@ class GigaChat {
 		return this.token;
 	}
 
-	private async getToken() {
+	private async getToken(lang: Lang = 'ru') {
 		const now = Date.now();
 
 		// Обновляем токен заранее, за 5 секунд
 		if (!this.token || now >= this.tokenExpiresAt - 5000) {
-			await this.fetchToken();
+			await this.fetchToken(lang);
 		}
 
 		return this.token!;
@@ -67,8 +72,9 @@ class GigaChat {
 	//-------------------------------------
 	// Запрос к модели
 	//-------------------------------------
-	async chat(messages: GigaMessage[], model = 'GigaChat-Pro') {
-		const token = await this.getToken();
+	async chat(messages: GigaMessage[], model = 'GigaChat-Pro', lang: Lang = 'ru') {
+		const t = await createServerTranslator(lang);
+		const token = await this.getToken(lang);
 
 		const res = await fetch(
 			'https://gigachat.devices.sberbank.ru/api/v1/chat/completions',
@@ -85,7 +91,9 @@ class GigaChat {
 
 		if (!res.ok) {
 			const body = await res.text();
-			throw new Error(`Ошибка chat: ${res.status} — ${body}`);
+			throw new Error(
+				`${t('error.generate.chatFailed', 'Chat request failed')}: ${res.status} — ${body}`,
+			);
 		}
 
 		return res.json();
@@ -99,7 +107,8 @@ const giga = new GigaChat({
 // ← Теперь это корректный server action (async функция)
 export async function gigaChat(
 	messages: GigaMessage[],
-	model = 'GigaChat-Pro'
+	model = 'GigaChat-Pro',
+	lang: Lang = 'ru',
 ) {
-	return (await giga.chat(messages, model)).choices?.[0]?.message?.content ?? '';
+	return (await giga.chat(messages, model, lang)).choices?.[0]?.message?.content ?? '';
 }

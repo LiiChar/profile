@@ -15,6 +15,8 @@ import {
 import { Button } from "./button";
 import { Markdown as ReactMarkdown } from "./markdown";
 import { cn } from "@/lib/utils";
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 // Получение позиции курсора и выделения для textarea
 function getSelectionOffsets(textarea: HTMLTextAreaElement) {
@@ -87,12 +89,15 @@ export const MarkdownEditor = ({
   onChange,
   onSubmit,
   disabled = false,
-  placeholder = "Введите комментарий (поддерживается Markdown)",
+  placeholder: placeholderProp,
   ...attr
 }: MarkdownEditorProps & HTMLAttributes<HTMLTextAreaElement>) => {
   const isControlled = externalValue !== undefined && onChange !== undefined;
   const [internalValue, setInternalValue] = useState("");
   const value = isControlled ? externalValue : internalValue;
+  const { dict } = useDictionary();
+  const t = (k: string, fb: string) => (getFromDict(dict, k) as string) || fb;
+  const resolvedPlaceholder = placeholderProp ?? t('comments.placeholder', 'Write a comment...');
 
   const setValue = (newVal: string) => {
     if (isControlled) {
@@ -250,11 +255,11 @@ const updateToolbar = () => {
 
   const submitHandler = () => {
     if (!onSubmit) return;
-    if (!value.trim()) return setError("Комментарий не может быть пустым");
+    if (!value.trim()) return setError(t('comments.empty', 'Comment cannot be empty'));
     setError(null);
     setLoading(true);
     Promise.resolve(onSubmit(value))
-      .catch(() => setError("Ошибка отправки"))
+      .catch(() => setError(t('comments.error', 'Failed to send')))
       .finally(() => {
         setValue("");
         setLoading(false);
@@ -324,7 +329,7 @@ const updateToolbar = () => {
       editable.focus();
       setSelectionOffsets(editable, end + 3, end + 3);
     } else {
-      const result = applyWrap(value, start, end, "[текст](", ")");
+      const result = applyWrap(value, start, end, `[${t('editor.linkText','text')}](`, ")");
       setValue(result.text);
       editable.focus();
       setSelectionOffsets(editable, start + 1, start + 1);
@@ -344,7 +349,7 @@ const updateToolbar = () => {
       editable.focus();
       setSelectionOffsets(editable, end + 4, end + 4);
     } else {
-      const result = applyWrap(value, start, end, "![описание](", ")");
+      const result = applyWrap(value, start, end, `![${t('editor.imageAlt','description')}](`, ")");
       setValue(result.text);
       editable.focus();
       setSelectionOffsets(editable, start + 2, start + 2);
@@ -414,7 +419,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleWrapClick('**')}
-						title='Жирный (Ctrl+B)'
+						title={t('editor.bold','Bold (Ctrl+B)')}
 					>
 						<b className='text-xs'>B</b>
 					</Button>
@@ -425,7 +430,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleWrapClick('*')}
-						title='Курсив (Ctrl+I)'
+						title={t('editor.italic','Italic (Ctrl+I)')}
 					>
 						<i className='text-xs'>I</i>
 					</Button>
@@ -436,7 +441,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleStrikeThroughClick}
-						title='Зачёркнутый'
+						title={t('editor.strike','Strikethrough')}
 					>
 						<s className='text-xs'>S</s>
 					</Button>
@@ -448,7 +453,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleHeaderClick(2)}
-						title='Заголовок H2'
+						title={t('editor.h2','Heading H2')}
 					>
 						<span className='text-xs font-bold'>H2</span>
 					</Button>
@@ -459,7 +464,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleHeaderClick(3)}
-						title='Заголовок H3'
+						title={t('editor.h3','Heading H3')}
 					>
 						<span className='text-xs font-bold'>H3</span>
 					</Button>
@@ -471,7 +476,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleListClick(false)}
-						title='Маркированный список'
+						title={t('editor.bulletList','Bullet list')}
 					>
 						<ListIcon size={14} />
 					</Button>
@@ -482,7 +487,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={() => handleListClick(true)}
-						title='Нумерованный список'
+						title={t('editor.numberedList','Numbered list')}
 					>
 						<ListOrderedIcon size={14} />
 					</Button>
@@ -493,7 +498,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleQuoteClick}
-						title='Цитата'
+						title={t('editor.quote','Quote')}
 					>
 						<Quote size={14} />
 					</Button>
@@ -505,7 +510,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleLinkClick}
-						title='Ссылка'
+						title={t('editor.link','Link')}
 					>
 						<Link size={14} />
 					</Button>
@@ -516,7 +521,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleImageClick}
-						title='Изображение'
+						title={t('editor.image','Image')}
 					>
 						<ImageSvg size={14} />
 					</Button>
@@ -527,7 +532,7 @@ const updateToolbar = () => {
 						className='h-7 px-2 font-mono'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleCodeBlockClick}
-						title='Блок кода'
+						title={t('editor.codeBlock','Code block')}
 					>
 						<span className='text-xs'>{'{}'}</span>
 					</Button>
@@ -538,7 +543,7 @@ const updateToolbar = () => {
 						className='h-7 px-2'
 						onMouseDown={e => e.preventDefault()}
 						onClick={handleHorizontalLineClick}
-						title='Горизонтальная линия'
+						title={t('editor.hr','Horizontal rule')}
 					>
 						<SeparatorHorizontal size={14} />
 					</Button>
@@ -551,7 +556,7 @@ const updateToolbar = () => {
 					className='h-7 px-2 gap-1'
 				>
 					{showPreview ? <EyeOff size={14} /> : <Eye size={14} />}
-					<span className='text-xs hidden sm:inline'>{showPreview ? 'Редактор' : 'Просмотр'}</span>
+					<span className='text-xs hidden sm:inline'>{showPreview ? t('editor.hidePreview','Hide') : t('editor.preview','Preview')}</span>
 				</Button>
 			</div>
 
@@ -560,7 +565,7 @@ const updateToolbar = () => {
 					{value ? (
 						<ReactMarkdown>{value}</ReactMarkdown>
 					) : (
-						<span className='text-muted-foreground italic'>Предпросмотр пуст...</span>
+						<span className='text-muted-foreground italic'>{t('editor.previewEmpty','Preview is empty...')}</span>
 					)}
 				</div>
 			) : (
@@ -571,7 +576,7 @@ const updateToolbar = () => {
 						onKeyDown={handleKeyDown}
 						onSelect={updateToolbar}
 						onBlur={() => setShowToolbar(false)}
-						placeholder={placeholder}
+						placeholder={resolvedPlaceholder}
 						disabled={disabled}
 						spellCheck={true}
 						ref={editableRef}
@@ -597,8 +602,8 @@ const updateToolbar = () => {
 							type='button'
 							onClick={submitHandler}
 							disabled={disabled || loading || !value.trim()}
-							aria-label={loading ? 'Отправка...' : 'Отправить'}
-							title='Отправить (Ctrl+Enter)'
+							aria-label={loading ? t('comments.sending','Sending...') : t('comments.submit','Submit')}
+							title={`${t('comments.submit','Submit')} (Ctrl+Enter)`}
 							className={cn(
 								'absolute right-3 bottom-3 p-2 rounded-full transition-all duration-200',
 								'text-muted-foreground hover:text-primary hover:bg-primary/10',
@@ -641,7 +646,7 @@ const updateToolbar = () => {
 			)}
 			
 			<p className='text-xs text-muted-foreground/60 mt-2 px-1'>
-				Поддерживается Markdown. Ctrl+Enter для отправки.
+				{t('comments.markdownHint', 'Markdown supported. Ctrl+Enter to submit.')}
 			</p>
 		</div>
 	);

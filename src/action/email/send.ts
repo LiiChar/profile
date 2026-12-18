@@ -1,13 +1,17 @@
 'use server';
 
 import nodemailer from 'nodemailer';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 type SendMailData = {
 	name: string;
 	message: string;
 };
 
-export const sendMail = async ({ message, name }: SendMailData) => {
+export const sendMail = async ({ message, name }: SendMailData, lang: Lang = 'ru') => {
+	const t = await createServerTranslator(lang);
+
 	const transporter = nodemailer.createTransport({
 		host: 'smtp.yandex.ru',
 		port: 465,
@@ -19,22 +23,22 @@ export const sendMail = async ({ message, name }: SendMailData) => {
 	});
 
 	if (message === '' || name === '') {
-		throw new Error('Поля не должны быть пустыми');
+		throw new Error(t('error.email.fieldsEmpty', 'Fields cannot be empty'));
 	}
 
 	try {
 		await transporter.sendMail({
 			from: 'yura22875@yandex.com',
 			to: 'yura22875@yandex.com',
-			subject: 'Вам пришло сообщения с вашего сайта от: ' + name,
+			subject: t('error.email.subject', 'New message from your site from: ') + name,
 			html: `
-			<h3>Содержание сообщения от пользователя ${name}:</h3>
+			<h3>${t('error.email.heading', 'Message from ')}${name}:</h3>
 			${message}
 			`,
 		});
 		return 'Email has been sended';
 	} catch (error) {
-		console.log('[Отправка почту]: ', error);
-		throw new Error('Произошла ошибка при отправке почты');
+		console.error('[SEND EMAIL ERROR]', error);
+		throw new Error(t('error.email.sendFailed', 'Failed to send the email'));
 	}
 };

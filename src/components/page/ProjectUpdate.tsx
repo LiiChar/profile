@@ -22,23 +22,26 @@ import { getDate } from '@/helpers/date';
 import { validateUrl } from '@/helpers/url';
 import { cn } from '@/lib/utils';
 import { ImageUpload } from '../ui/image-upload';
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 
-const formUpdateProjectSchema = z.object({
-	title: z
-		.string()
-		.min(2, { message: 'Название должно быть не менее 2 символов' }),
-	image: z.string().optional(),
-	author: z.string().min(1, { message: 'Автор обязателен' }),
-	repoName: z.string().optional(),
-	url: z.string().optional(),
-	description: z.string().optional(),
-	content: z
-		.string()
-		.min(10, { message: 'Содержание должно быть не менее 10 символов' }),
-	lang: z.any().optional(), // JSON поле
-	gallery: z.any().optional(), // JSON поле
-	tags: z.string().optional(),
-});
+const createFormSchema = (t: (key: string, fallback: string) => string) =>
+	z.object({
+		title: z
+			.string()
+			.min(2, { message: t('project.update.validation.titleMin', 'Title must be at least 2 characters') }),
+		image: z.string().optional(),
+		author: z.string().min(1, { message: t('project.update.authorRequired', 'Author is required') }),
+		repoName: z.string().optional(),
+		url: z.string().optional(),
+		description: z.string().optional(),
+		content: z
+			.string()
+			.min(10, { message: t('project.update.validation.contentMin', 'Description must be at least 10 characters') }),
+		lang: z.any().optional(),
+		gallery: z.any().optional(),
+		tags: z.string().optional(),
+	});
 
 export const ProjectUpdatePage = ({
 	project,
@@ -46,8 +49,15 @@ export const ProjectUpdatePage = ({
 	project: ProjectWithUser;
 }) => {
 	const router = useRouter();
-	const form = useForm<z.infer<typeof formUpdateProjectSchema>>({
-		resolver: zodResolver(formUpdateProjectSchema),
+	const { dict, lang } = useDictionary();
+	const t = (key: string, fallback: string) =>
+		(getFromDict(dict, key) as string) || fallback;
+
+	const formSchema = createFormSchema(t);
+	type FormValues = z.infer<typeof formSchema>;
+
+	const form = useForm<FormValues>({
+		resolver: zodResolver(formSchema),
 		defaultValues: {
 			title: project.title,
 			image: project.image || '',
@@ -62,14 +72,17 @@ export const ProjectUpdatePage = ({
 		},
 	});
 
-	async function onSubmit(values: z.infer<typeof formUpdateProjectSchema>) {
+	async function onSubmit(values: FormValues) {
 		try {
-			await updateProject({
-				...values,
-				id: project.id,
-				userId: project.userId,
-			});
-			toast.success(`Проект "${values.title}" успешно обновлён`);
+			await updateProject(
+				{
+					...values,
+					id: project.id,
+					userId: project.userId,
+				},
+				lang,
+			);
+			toast.success(t('project.update.success', 'Project updated'));
 			router.push(`/projects/${project.id}`);
 		} catch (error) {
 			if (error instanceof Error) toast.error(error.message);
@@ -95,7 +108,7 @@ export const ProjectUpdatePage = ({
 												/>
 											)}
 											<input
-												placeholder='URL проекта'
+												placeholder={t('project.update.urlPlaceholder', 'Project URL')}
 												className={cn(
 													'w-full p-2 border rounded',
 													validateUrl(field.value) &&
@@ -109,7 +122,6 @@ export const ProjectUpdatePage = ({
 								</FormItem>
 							)}
 						/>
-						{/* Заголовок */}
 						<FormField
 							control={form.control}
 							name='title'
@@ -118,7 +130,7 @@ export const ProjectUpdatePage = ({
 									<FormControl>
 										<input
 											className='text-4xl font-bold w-full text-center bg-transparent outline-none'
-											placeholder='Название проекта'
+											placeholder={t('project.update.titlePlaceholder', 'Project name')}
 											{...field}
 										/>
 									</FormControl>
@@ -128,29 +140,26 @@ export const ProjectUpdatePage = ({
 						/>
 						<div className='flex justify-between items-center text-sm text-foreground/60 gap-3 mt-2'>
 							<span className='text-nowrap'>
-								{project.user.name} • {getDate(project.createdAt)}
+								{project.user.name} • {getDate(project.createdAt, lang)}
 							</span>
 							<Separator />
 						</div>
 					</CardHeader>
 
 					<CardContent className='px-4 sm:px-6 lg:px-8 space-y-6'>
-						{/* Обложка */}
 						<FormField
 							control={form.control}
 							name='image'
 							render={({ field }) => (
 								<FormItem>
 									<FormControl>
-										<ImageUpload onSelect={field.onChange}/>
+										<ImageUpload onSelect={field.onChange} />
 									</FormControl>
-
 									<FormMessage />
 								</FormItem>
 							)}
 						/>
 
-						{/* Автор */}
 						<FormField
 							control={form.control}
 							name='author'
@@ -158,7 +167,7 @@ export const ProjectUpdatePage = ({
 								<FormItem>
 									<FormControl>
 										<input
-											placeholder='Автор'
+											placeholder={t('project.update.authorPlaceholder', 'Author')}
 											className='w-full p-2 border rounded'
 											{...field}
 										/>
@@ -168,7 +177,6 @@ export const ProjectUpdatePage = ({
 							)}
 						/>
 
-						{/* Репозиторий */}
 						<FormField
 							control={form.control}
 							name='repoName'
@@ -176,7 +184,7 @@ export const ProjectUpdatePage = ({
 								<FormItem>
 									<FormControl>
 										<input
-											placeholder='Имя репозитория (GitHub)'
+											placeholder={t('project.update.repoPlaceholder', 'GitHub repository name')}
 											className='w-full p-2 border rounded'
 											{...field}
 										/>
@@ -186,9 +194,6 @@ export const ProjectUpdatePage = ({
 							)}
 						/>
 
-						{/* URL проекта */}
-
-						{/* Краткое описание */}
 						<FormField
 							control={form.control}
 							name='description'
@@ -196,7 +201,7 @@ export const ProjectUpdatePage = ({
 								<FormItem>
 									<FormControl>
 										<textarea
-											placeholder='Краткое описание'
+											placeholder={t('project.update.descriptionPlaceholder', 'Short description')}
 											className='w-full p-2 border rounded'
 											rows={3}
 											{...field}
@@ -207,40 +212,15 @@ export const ProjectUpdatePage = ({
 							)}
 						/>
 
-						{/* Контент */}
 						<FormField
 							control={form.control}
 							name='content'
 							render={({ field }) => (
 								<FormItem>
 									<FormControl>
-										<MarkdownEditor placeholder='Полное описание' {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-
-						{/* Lang (JSON) */}
-						<FormField
-							control={form.control}
-							name='lang'
-							render={({ field }) => (
-								<FormItem>
-									<FormControl>
-										<textarea
-											placeholder='JSON языков'
-											className='w-full p-2 border rounded font-mono text-sm'
-											rows={4}
-											value={JSON.stringify(field.value, null, 2)}
-											onChange={(e) => {
-												try {
-													form.clearErrors('lang');
-													field.onChange(JSON.parse(e.target.value));
-												} catch {
-													form.setError('lang', { message: 'Неверный JSON' });
-												}
-											}}
+										<MarkdownEditor
+											placeholder={t('project.update.contentPlaceholder', 'Full description')}
+											{...field}
 										/>
 									</FormControl>
 									<FormMessage />
@@ -248,25 +228,24 @@ export const ProjectUpdatePage = ({
 							)}
 						/>
 
-						{/* Gallery (JSON) */}
-						{/* <FormField
+						<FormField
 							control={form.control}
-							name='gallery'
+							name='lang'
 							render={({ field }) => (
 								<FormItem>
 									<FormControl>
 										<textarea
-											placeholder='JSON галереи'
+											placeholder={t('project.update.langJsonPlaceholder', 'Translations JSON')}
 											className='w-full p-2 border rounded font-mono text-sm'
 											rows={4}
 											value={JSON.stringify(field.value, null, 2)}
 											onChange={e => {
 												try {
-													form.clearErrors('gallery');
+													form.clearErrors('lang');
 													field.onChange(JSON.parse(e.target.value));
 												} catch {
-													form.setError('gallery', {
-														message: 'Неверный JSON',
+													form.setError('lang', {
+														message: t('project.update.invalidJson', 'Invalid JSON'),
 													});
 												}
 											}}
@@ -275,9 +254,8 @@ export const ProjectUpdatePage = ({
 									<FormMessage />
 								</FormItem>
 							)}
-						/> */}
+						/>
 
-						{/* Теги */}
 						<FormField
 							control={form.control}
 							name='tags'
@@ -285,7 +263,7 @@ export const ProjectUpdatePage = ({
 								<FormItem>
 									<FormControl>
 										<input
-											placeholder='Теги (через запятую)'
+											placeholder={t('project.update.tagsPlaceholder', 'Tags (comma separated)')}
 											className='w-full p-2 border rounded'
 											{...field}
 										/>
@@ -297,7 +275,7 @@ export const ProjectUpdatePage = ({
 					</CardContent>
 
 					<div className='flex justify-end px-8 pb-6'>
-						<Button type='submit'>Сохранить</Button>
+						<Button type='submit'>{t('project.update.save', 'Save')}</Button>
 					</div>
 				</Card>
 			</form>

@@ -5,23 +5,28 @@ import { blogs, BlogType } from '@/db/tables/blog';
 import { eq } from 'drizzle-orm';
 import translate from 'google-translate-api-x';
 import { revalidatePath } from 'next/cache';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 const LANGS = ['ru', 'en'] as const;
 
 export const updateBlog = async (
-	data: Partial<Pick<BlogType, 'id' | 'userId' | 'title' | 'content' | 'lang' | 'image'>>
+	data: Partial<Pick<BlogType, 'id' | 'userId' | 'title' | 'content' | 'lang' | 'image'>>,
+	lang: Lang = 'ru',
 ) => {
+	const t = await createServerTranslator(lang);
+
 	// TODO
 	// if (data.authorId != data.userId) {
 	if (!data.id) {
 		throw Error(
-			'Вы не можете изменить статью так как не был передан индетификатор'
+			t('error.blog.noId', 'An article ID is required to update the article')
 		);
 	}
 
 	if (!data.userId) {
 		throw Error(
-			'Вы не можете изменить статью так как не являетесь автором или модератором'
+			t('error.blog.notAuthor', 'Only the author or a moderator can update this article')
 		);
 	}
 
@@ -30,7 +35,7 @@ export const updateBlog = async (
 	});
 
 	if (!existedBlog) {
-		throw Error('не найден блог по id ' + data.id);
+		throw Error(t('error.blog.notFound', 'Article not found') + ': ' + data.id);
 	}
 	let resTitle = null;
 	let resContent = null;
@@ -58,8 +63,9 @@ export const updateBlog = async (
 			content: data.content,
 			lang: {
 				en: {
-					content: resContent ? resContent : '',
-					title: resTitle ? resTitle : '',
+					...existedBlog.lang?.en,
+					content: resContent || existedBlog.lang?.en?.content || '',
+					title: resTitle || existedBlog.lang?.en?.title || '',
 				},
 			},
 		})
@@ -67,7 +73,7 @@ export const updateBlog = async (
 		.returning();
 
 	if (!updatedBlog[0]) {
-		throw Error('Произошла ошибка при обновлении статьи. Попробуйте позже');
+		throw Error(t('error.blog.updateFailed', 'Failed to update the article. Please try again later'));
 	}
 
 	LANGS.forEach((lang) => {

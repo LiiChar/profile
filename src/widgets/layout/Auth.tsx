@@ -5,9 +5,15 @@ import { register } from "@/action/auth/register";
 import { faker } from '@faker-js/faker';
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { getFromDict } from '@/helpers/i18n-client';
+import { useDictionary } from '@/stores/lang/langProvider';
 import { generateUUID } from "three/src/math/MathUtils.js";
 
 export const Auth = () => {
+  const { dict } = useDictionary();
+  const t = (key: string, fallback: string) =>
+    (getFromDict(dict, key) as string) || fallback;
+
   useEffect(() => {
     const verify = async () => {
        const user = await getCurrentUser();
@@ -26,7 +32,7 @@ export const Auth = () => {
     }
     verify().then((data) => {
       if (!data) {
-        toast('Ваш профиль создан')
+        toast(t('auth.register.success', 'Account created!'))
       } 
     })
   }, []);

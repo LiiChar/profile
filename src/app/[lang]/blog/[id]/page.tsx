@@ -25,6 +25,7 @@ import { CommentsListWithUser } from '@/components/comments/CommentsListWithUser
 
 import { BackwardLink } from '@/components/ui/backward-link';
 import ArticleNav from '@/widgets/article/ArticleNav';
+import { getDictionary } from '@/dictionaries/dictionaries';
 
 export const revalidate = 3600;
 
@@ -163,11 +164,10 @@ export default async function BlogPage({
 	} = blog;
 
 	const title = getFieldLang(blog, 'title', lang);
-
-	const isRu = lang === 'ru';
+	const dict = await getDictionary(lang);
 
 	const formattedDate = new Intl.DateTimeFormat(
-		isRu ? 'ru-RU' : 'en-US',
+		lang === 'ru' ? 'ru-RU' : 'en-US',
 		{
 			day: 'numeric',
 			month: 'long',
@@ -194,7 +194,7 @@ export default async function BlogPage({
 				<header className="mb-8">
 					<div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--site-subtle)]">
 						<span>
-							{isRu ? 'Статья' : 'Article'}
+							{dict.blog.articleLabel}
 						</span>
 
 						<span
@@ -259,7 +259,7 @@ export default async function BlogPage({
 						<div className="flex flex-wrap items-center justify-between gap-4">
 							<div className="flex items-center gap-3 text-sm text-[var(--site-muted)]">
 								<span>
-									{isRu ? 'Автор' : 'Author'}:
+									{dict.blog.authorLabel}:
 								</span>
 
 								<span className="font-medium text-[var(--site-foreground)]">
@@ -304,7 +304,7 @@ export default async function BlogPage({
 				<section className="mt-12 border-t border-[var(--site-border)] pt-8">
 					<div className="mb-6">
 						<h2 className="text-xl font-semibold tracking-tight text-[var(--site-foreground)] sm:text-2xl">
-							{isRu ? 'Обсуждение' : 'Discussion'}
+							{dict.blog.discussionTitle}
 						</h2>
 					</div>
 

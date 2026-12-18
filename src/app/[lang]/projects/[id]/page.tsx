@@ -27,6 +27,7 @@ import { ProjectAdminActions } from '@/components/project/ProjectAdminActions';
 
 import { BackwardLink } from '@/components/ui/backward-link';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { getDictionary } from '@/dictionaries/dictionaries';
 
 export const revalidate = 3600;
 
@@ -162,15 +163,14 @@ export default async function ProjectPage({
 
 	const title = getFieldLang(project, 'title', lang);
 	const hasImage = Boolean(image);
-
-	const isRu = lang === 'ru';
+	const dict = await getDictionary(lang);
 
 	const commits = repoName
 		? await getCommits(repoName).catch(() => null)
 		: null;
 
 	const formattedDate = new Intl.DateTimeFormat(
-		isRu ? 'ru-RU' : 'en-US',
+		lang === 'ru' ? 'ru-RU' : 'en-US',
 		{
 			day: 'numeric',
 			month: 'long',
@@ -200,7 +200,7 @@ export default async function ProjectPage({
 				<header className="mb-8">
 					<div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--site-subtle)]">
 						<span>
-							{isRu ? 'Проект' : 'Project'}
+							{dict.project.projectLabel}
 						</span>
 
 						<span
@@ -249,7 +249,7 @@ export default async function ProjectPage({
           						<Image
           							fill
           							src={g!}
-          							alt={title + " - изображение " + index + 1}
+          							alt={`${title} - ${dict.project.galleryImage} ${index + 1}`}
           							sizes="(max-width: 768px) 100vw, 896px"
           							priority
           							className="object-cover"
@@ -274,7 +274,7 @@ export default async function ProjectPage({
 								rel="noopener noreferrer"
 								className="group inline-flex items-center gap-2 rounded-md bg-[var(--site-foreground)] px-4 py-2.5 text-sm font-medium text-[var(--site-background)] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--site-accent)] focus-visible:ring-offset-2"
 							>
-								{isRu ? 'Открыть проект' : 'Visit website'}
+								{dict.project.visitWebsite}
 
 								<ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 							</a>
@@ -311,11 +311,11 @@ export default async function ProjectPage({
 						<div className="mb-5 flex items-center justify-between gap-4">
 							<div>
 								<p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--site-subtle)]">
-									{isRu ? 'В действии' : 'In action'}
+									{dict.project.inAction}
 								</p>
 
 								<h2 className="text-xl font-semibold tracking-tight text-[var(--site-foreground)] sm:text-2xl">
-									{isRu ? 'Предпросмотр' : 'Live preview'}
+									{dict.project.livePreview}
 								</h2>
 							</div>
 
@@ -325,7 +325,7 @@ export default async function ProjectPage({
 								rel="noopener noreferrer"
 								className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[var(--site-muted)] transition-colors hover:text-[var(--site-accent)]"
 							>
-								{isRu ? 'Открыть отдельно' : 'Open separately'}
+								{dict.project.openSeparately}
 								<ExternalLink className="size-3.5" />
 							</a>
 						</div>
@@ -349,7 +349,7 @@ export default async function ProjectPage({
 						<div className="flex flex-wrap items-center justify-between gap-4">
 							<div className="flex items-center gap-3  text-[var(--site-muted)]">
 								<span>
-									{isRu ? 'Автор' : 'Author'}:
+									{dict.project.authorLabel}:
 								</span>
 
 								<span className="font-medium text-[var(--site-foreground)]">
@@ -390,7 +390,7 @@ export default async function ProjectPage({
 					<section className="mt-2 pt-8">
 						<div className="mb-6">
 							<h2 className="text-xl font-semibold tracking-tight text-[var(--site-foreground)] sm:text-2xl">
-								{isRu ? 'История коммитов' : 'Commit history'}
+								{dict.project.commitHistory}
 							</h2>
 						</div>
 

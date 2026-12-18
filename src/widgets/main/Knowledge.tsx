@@ -34,9 +34,11 @@ type Knowledge = {
 	icon: React.ReactNode;
 	title: string;
 	level: number;
-	description: string;
+	descriptionIndex: number;
 	color: string;
 };
+
+type KnowledgeWithDescription = Knowledge & { description: string };
 
 const KnowledgeData: Knowledge[] = [
 	// Frontend
@@ -44,56 +46,49 @@ const KnowledgeData: Knowledge[] = [
 		icon: <SiReact />,
 		title: 'React',
 		level: 80,
-		description:
-			'Разработка интерактивных интерфейсов, функциональные компоненты, Hooks, Context API, управление состоянием, оптимизация ререндеров, React.memo, useMemo, useCallback, работа с жизненным циклом компонентов и собственными хуками.',
+		descriptionIndex: 0,
 		color: '#61dafb',
 	},
 	{
 		icon: <SiNextdotjs />,
 		title: 'Next.js',
 		level: 75,
-		description:
-			'App Router, Server и Client Components, SSR, SSG, ISR, динамическая маршрутизация, Route Handlers, Middleware, работа с серверными и клиентскими данными, оптимизация изображений и SEO.',
+		descriptionIndex: 1,
 		color: 'var(--site-foreground)',
 	},
 	{
 		icon: <SiTypescript />,
 		title: 'TypeScript',
 		level: 78,
-		description:
-			'Статическая типизация, интерфейсы, generics, utility types, unions, intersections, narrowing, type guards, работа с типизацией API, создание переиспользуемых типов и типизация сложных React-компонентов.',
+		descriptionIndex: 2,
 		color: '#3178c6',
 	},
 	{
 		icon: <SiJavascript />,
 		title: 'JavaScript',
 		level: 85,
-		description:
-			'ES6+, замыкания, прототипы, контекст this, Event Loop, Promise, async/await, обработка ошибок, асинхронное выполнение, работа с DOM, модули, структуры данных и основные алгоритмы.',
+		descriptionIndex: 3,
 		color: '#f7df1e',
 	},
 	{
 		icon: <SiTailwindcss />,
 		title: 'Tailwind CSS',
 		level: 85,
-		description:
-			'Разработка адаптивных интерфейсов, utility-first подход, responsive design, кастомизация конфигурации, работа с темами, CSS-переменными, анимациями и дизайн-системами.',
+		descriptionIndex: 4,
 		color: '#38bdf8',
 	},
 	{
 		icon: <SiStoryblok />,
 		title: 'Zustand',
 		level: 80,
-		description:
-			'Управление глобальным состоянием приложения, создание независимых хранилищ, selectors, actions, middleware, persist, разделение логики состояния и интеграция с React.',
+		descriptionIndex: 5,
 		color: '#d9a066',
 	},
 	{
 		icon: <SiRedux />,
 		title: 'Redux Toolkit',
 		level: 55,
-		description:
-			'Основы Redux, создание slices, reducers, actions, работа с configureStore, useSelector, useDispatch и организация централизованного управления состоянием.',
+		descriptionIndex: 6,
 		color: '#764abc',
 	},
 
@@ -102,8 +97,7 @@ const KnowledgeData: Knowledge[] = [
 		icon: <SiReact />,
 		title: 'TanStack Query',
 		level: 60,
-		description:
-			'Работа с серверным состоянием, useQuery, useMutation, query keys, кэширование, инвалидация запросов, синхронизация данных, обработка загрузки и ошибок.',
+		descriptionIndex: 7,
 		color: '#ff4154',
 	},
 
@@ -112,48 +106,42 @@ const KnowledgeData: Knowledge[] = [
 		icon: <SiNodedotjs />,
 		title: 'Node.js',
 		level: 70,
-		description:
-			'Асинхронная модель выполнения, Event Loop, работа с модулями, файловой системой, HTTP, обработка ошибок, создание серверных приложений и интеграция со сторонними API.',
+		descriptionIndex: 8,
 		color: '#83cd29',
 	},
 	{
 		icon: <SiExpress />,
 		title: 'Express',
 		level: 65,
-		description:
-			'Создание REST API, middleware, маршрутизация, обработка запросов и ошибок, подключение баз данных, валидация входящих данных и организация серверной архитектуры.',
+		descriptionIndex: 9,
 		color: '#a3a3a3',
 	},
 	{
 		icon: <SiNestjs />,
 		title: 'NestJS',
 		level: 60,
-		description:
-			'Модульная архитектура, Dependency Injection, Controllers, Providers, Services, Guards, Pipes, Interceptors, DTO, валидация данных и интеграция с базами данных.',
+		descriptionIndex: 10,
 		color: '#e0234e',
 	},
 	{
 		icon: <SiPhp />,
 		title: 'PHP',
 		level: 55,
-		description:
-			'Объектно-ориентированное программирование, работа с классами, интерфейсами, наследованием, обработка HTTP-запросов, Composer, интеграция с базами данных и поддержка существующих проектов.',
+		descriptionIndex: 11,
 		color: '#777bb4',
 	},
 	{
 		icon: <SiLaravel />,
 		title: 'Laravel',
 		level: 40,
-		description:
-			'Основы MVC, маршрутизация, контроллеры, Eloquent ORM, миграции, модели, middleware, работа с базами данных и создание серверной логики.',
+		descriptionIndex: 12,
 		color: '#ff2d20',
 	},
 	{
 		icon: <SiPostgresql />,
 		title: 'PostgreSQL',
 		level: 65,
-		description:
-			'Проектирование реляционных баз данных, SQL, JOIN, индексы, связи между таблицами, транзакции, ограничения, оптимизация запросов и интеграция с backend-приложениями.',
+		descriptionIndex: 13,
 		color: '#4169e1',
 	},
 
@@ -162,32 +150,28 @@ const KnowledgeData: Knowledge[] = [
 		icon: <SiDocker />,
 		title: 'Docker',
 		level: 50,
-		description:
-			'Создание Dockerfile, работа с образами и контейнерами, Docker Compose, настройка окружения разработки, подключение баз данных и управление зависимостями сервисов.',
+		descriptionIndex: 14,
 		color: '#2496ed',
 	},
 	{
 		icon: <SiGit />,
 		title: 'Git',
 		level: 80,
-		description:
-			'Ведение истории изменений, branching, merging, rebase, cherry-pick, разрешение конфликтов, работа с удалёнными репозиториями и организация командной разработки.',
+		descriptionIndex: 15,
 		color: '#f05032',
 	},
 	{
 		icon: <SiHtml5 />,
 		title: 'HTML',
 		level: 90,
-		description:
-			'Семантическая разметка, доступность (ARIA), формы, SEO, метатеги, структурирование контента, работа с DOM и создание доступных интерфейсов.',
+		descriptionIndex: 16,
 		color: '#e34f26',
 	},
 	{
 		icon: <SiCss />,
 		title: 'CSS',
 		level: 90,
-		description:
-			'Flexbox, Grid, адаптивная вёрстка, CSS-анимации, transitions, псевдоклассы, CSS variables, media queries, работа с дизайн-системами и кроссбраузерная совместимость.',
+		descriptionIndex: 17,
 		color: '#1572b6',
 	},
 ];
@@ -242,7 +226,7 @@ const animationProps = (reduceMotion: boolean) =>
 			};
 
 const Knowledge = React.memo(() => {
-	const [selected, setSelected] = useState<Knowledge | null>(null);
+	const [selected, setSelected] = useState<KnowledgeWithDescription | null>(null);
 
 	const { dict } = useDictionary();
 	const reduceMotion = useReducedMotion();
@@ -259,7 +243,14 @@ const Knowledge = React.memo(() => {
 					.map(title =>
 						KnowledgeData.find(skill => skill.title === title),
 					)
-					.filter((skill): skill is Knowledge => Boolean(skill)),
+					.filter((skill): skill is Knowledge => Boolean(skill))
+					.map(skill => ({
+						...skill,
+						description: getFromDict(
+							dict,
+							`page.main.knowledge.descriptions[${skill.descriptionIndex}]`,
+						) as string,
+					})),
 			})),
 		[dict],
 	);
@@ -592,7 +583,7 @@ const Knowledge = React.memo(() => {
 									tracking-[0.16em]
 									text-[var(--site-subtle)]
 								">
-									Описание навыка
+									<Text text="page.main.knowledge.skillDescription" />
 								</p>
 
 								<p className="

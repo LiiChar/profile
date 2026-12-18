@@ -6,8 +6,9 @@
 				"description": "I'm a Frontend developer passionate about building modern web applications and interactive interfaces.",
 				"button1": "View Projects",
 				"button2": "Contact Me",
-        "eyebrow": "Frontend / Fullstack Developer",
-        "scroll": "Scroll to explore"
+				"eyebrow": "Frontend / Fullstack Developer",
+				"scroll": "Scroll to explore",
+				"tagline": "Based on curiosity. Built with code."
 			},
 			"description": {
 				"title": "About Me",
@@ -41,13 +42,35 @@
 					"advanced": "Advanced",
 					"intermediate": "Intermediate",
 					"familiar": "Familiar"
-				}
+				},
+				"skillDescription": "Skill description",
+				"descriptions": [
+					"Building interactive interfaces with functional components, hooks, context, state management, render optimization, React.memo, useMemo, useCallback, and component lifecycles.",
+					"App Router, server and client components, SSR, SSG, ISR, dynamic routing, route handlers, middleware, server and client data, image optimization, and SEO.",
+					"Static typing, interfaces, generics, utility types, unions, intersections, narrowing, type guards, API typing, reusable types, and typing complex React components.",
+					"ES6+, closures, prototypes, the this context, the event loop, promises, async/await, error handling, asynchronous execution, the DOM, modules, data structures, and basic algorithms.",
+					"Responsive interfaces, utility-first styling, responsive design, config customization, themes, CSS variables, animations, and design systems.",
+					"Global application state, independent stores, selectors, actions, middleware, persistence, separating state logic, and React integration.",
+					"Redux basics, slices, reducers, actions, configureStore, useSelector, useDispatch, and centralized state management.",
+					"Server state with useQuery, useMutation, query keys, caching, invalidation, data synchronization, and loading and error handling.",
+					"The asynchronous execution model, the event loop, modules, the file system, HTTP, error handling, server applications, and third-party API integration.",
+					"Building REST APIs, middleware, routing, request and error handling, database integration, input validation, and server architecture.",
+					"Modular architecture, dependency injection, controllers, providers, services, guards, pipes, interceptors, DTOs, validation, and database integration.",
+					"Object-oriented programming, classes, interfaces, inheritance, HTTP request handling, Composer, database integration, and maintaining existing projects.",
+					"MVC basics, routing, controllers, Eloquent ORM, migrations, models, middleware, database work, and server-side logic.",
+					"Relational database design, SQL, joins, indexes, table relationships, transactions, constraints, query optimization, and backend integration.",
+					"Writing Dockerfiles, working with images and containers, Docker Compose, development environments, database connections, and service dependency management.",
+					"Version history, branching, merging, rebasing, cherry-picking, conflict resolution, remote repositories, and team workflows.",
+					"Semantic markup, accessibility (ARIA), forms, SEO, meta tags, content structure, the DOM, and accessible interfaces.",
+					"Flexbox, Grid, responsive layouts, CSS animations, transitions, pseudo-classes, CSS variables, media queries, design systems, and cross-browser compatibility."
+				]
 			},
 			"blog": {
 				"title": "My posts",
 				"eyebrow": "Blog",
-        "subtitle": "Sharing insights, experience, and thoughts on software development.",
-        "empty": "No articles have been published yet."
+				"subtitle": "Sharing insights, experience, and thoughts on software development.",
+				"empty": "No articles have been published yet.",
+				"articlesLabel": "ARTICLES"
 			},
 			"projects": {
 				"title": "Projects",
@@ -207,7 +230,9 @@
 			"download": {
 				"pdf": "Download PDF",
 				"image": "Download Image",
-				"title": "Download Resume"
+				"title": "Download Resume",
+				"pdfToast": "PDF resume downloaded",
+				"imageToast": "JPG resume downloaded"
 			},
 			"skills": {
 				"technicalList": [
@@ -236,7 +261,35 @@
 					"Responsive Design",
 					"SPA"
 				]
-			}
+			},
+			"summaryLabel": "Summary",
+			"contactsTitle": "Contacts",
+			"print": "Print / Save as PDF",
+			"printHint": "Use browser print to save as PDF",
+			"openLink": "Open link"
+		},
+		"login": {
+			"titleLogin": "Sign in",
+			"titleRegister": "Sign up",
+			"loginButton": "Sign in",
+			"registerButton": "Sign up",
+			"subtitleLogin": "Sign in to manage content and profile settings.",
+			"subtitleRegister": "Create an account to join the conversation.",
+			"eyebrow": "Account access"
+		},
+		"settings": {
+			"profileTitle": "User profile",
+			"actionsTitle": "Account actions",
+			"subtitle": "Manage your profile and account settings.",
+			"eyebrow": "Account"
+		},
+		"projects": {
+			"subtitle": "Selected work, experiments, and product interfaces.",
+			"countLabel": "projects"
+		},
+		"blog": {
+			"subtitle": "Notes about development, interfaces, and engineering decisions.",
+			"countLabel": "articles"
 		}
 	},
 	"comments": {
@@ -249,7 +302,8 @@
 		"success": "Comment added",
 		"error": "Failed to add comment",
 		"login": "Log in to leave a comment",
-		"markdownHint": "Markdown supported. Ctrl+Enter to submit."
+		"markdownHint": "Markdown supported. Ctrl+Enter to submit.",
+		"emptyPrompt": "No comments here yet, but you can fix that."
 	},
 	"blog": {
 		"coverAlt": "Cover for",
@@ -282,7 +336,25 @@
 			},
 			"toast": {
 				"success": "Article created successfully"
+			},
+			"contentLabel": "Article content",
+			"tagsLabel": "Tags"
+		},
+		"articleLabel": "Article",
+		"authorLabel": "Author",
+		"discussionTitle": "Discussion",
+		"update": {
+			"save": "Save",
+			"success": "Article updated",
+			"contentPlaceholder": "Enter the article content",
+			"validation": {
+				"titleMin": "Title must be at least 2 characters",
+				"contentMin": "Content must be at least 10 characters"
 			}
+		},
+		"like": {
+			"loginRequired": "Sign in to like articles",
+			"error": "Failed to update the like"
 		}
 	},
 	"project": {
@@ -324,7 +396,46 @@
 			},
 			"toast": {
 				"success": "Project created successfully"
+			},
+			"previewTitle": "Project preview"
+		},
+		"projectLabel": "Project",
+		"visitWebsite": "Visit website",
+		"inAction": "In action",
+		"livePreview": "Live preview",
+		"openSeparately": "Open separately",
+		"authorLabel": "Author",
+		"commitHistory": "Commit history",
+		"galleryImage": "image",
+		"update": {
+			"save": "Save",
+			"success": "Project updated",
+			"authorRequired": "Author is required",
+			"invalidJson": "Invalid JSON",
+			"urlPlaceholder": "Project URL",
+			"titlePlaceholder": "Project name",
+			"authorPlaceholder": "Author",
+			"repoPlaceholder": "GitHub repository name",
+			"descriptionPlaceholder": "Short description",
+			"contentPlaceholder": "Full description",
+			"langJsonPlaceholder": "Translations JSON",
+			"tagsPlaceholder": "Tags (comma separated)",
+			"validation": {
+				"titleMin": "Title must be at least 2 characters",
+				"contentMin": "Description must be at least 10 characters"
 			}
+		},
+		"openAria": "Open project",
+		"technologiesCount": "technologies",
+		"filter": {
+			"all": "All",
+			"empty": "No projects found for this tag."
+		},
+		"card": {
+			"featured": "Featured project",
+			"default": "Project",
+			"technologies": "technologies",
+			"view": "View project"
 		}
 	},
 	"common": {
@@ -346,7 +457,13 @@
 		"showLess": "Show less",
 		"copyLink": "Copy link",
 		"copied": "Copied!",
-		"share": "Share"
+		"share": "Share",
+		"noHeadings": "No headings",
+		"selectImage": "Please select an image",
+		"replaceImage": "Replace image",
+		"upload": "Upload",
+		"copyCode": "Copy code",
+		"print": "Print"
 	},
 	"layout": {
 		"cookie": {
@@ -391,7 +508,8 @@
 			"contact": {
 				"title": "Contact Us",
 				"content": "If you have any questions about our use of cookies or this Cookie Policy, please contact us."
-			}
+			},
+			"eyebrow": "Policy"
 		},
 		"header": {
 			"links": {
@@ -408,10 +526,60 @@
 				"settings": "Settings",
 				"resume": "Resume"
 			}
-		}
+		},
+		"userMenu": {
+			"login": "Sign in",
+			"settings": "Settings"
+		},
+		"skipToContent": "Skip to main content",
+		"toggleTheme": "Toggle theme",
+		"home": "Home",
+		"createProject": "Create new project",
+		"createBlogPost": "Create new blog post",
+		"mainNavigation": "Main navigation"
 	},
 	"error": {
-		"generic": "An error occurred"
+		"generic": "An error occurred",
+		"blog": {
+			"noId": "An article ID is required to update the article",
+			"notAuthor": "Only the author or a moderator can update this article",
+			"notFound": "Article not found",
+			"updateFailed": "Failed to update the article. Please try again later",
+			"userRequired": "A user is required",
+			"titleRequired": "A title is required",
+			"contentRequired": "Content is required",
+			"createFailed": "Failed to create the article. Please try again later"
+		},
+		"project": {
+			"userRequired": "A user is required",
+			"titleRequired": "A title is required",
+			"contentRequired": "Content is required",
+			"createFailed": "Failed to create the project. Please try again later",
+			"noId": "A project ID is required to update the project",
+			"notAuthor": "Only the author or a moderator can update this project",
+			"notFound": "Project not found",
+			"updateFailed": "Failed to update the project. Please try again later"
+		},
+		"like": {
+			"createFailed": "Failed to add the like",
+			"removeFailed": "Failed to remove the like"
+		},
+		"profile": {
+			"updateFailed": "Failed to update the profile"
+		},
+		"email": {
+			"fieldsEmpty": "Fields cannot be empty",
+			"subject": "New message from your site from: ",
+			"heading": "Message from ",
+			"sendFailed": "Failed to send the email"
+		},
+		"generate": {
+			"tokenFailed": "Failed to obtain token",
+			"chatFailed": "Chat request failed"
+		},
+		"auth": {
+			"notAuthenticated": "Not authenticated"
+		}
 	},
 	"notFound": {
 		"title": "404 Not Found",
@@ -447,5 +615,103 @@
 			"title": "Cookie Policy - Maksim Ivanov",
 			"description": "Our cookie usage policy."
 		}
-	}
+	},
+	"auth": {
+		"login": {
+			"nameLabel": "Name",
+			"namePlaceholder": "Your name",
+			"passwordLabel": "Password",
+			"passwordPlaceholder": "Your password",
+			"submit": "Sign in",
+			"submitting": "Signing in...",
+			"success": "Signed in successfully!",
+			"error": "Sign-in error"
+		},
+		"register": {
+			"nameLabel": "Name",
+			"namePlaceholder": "Your name",
+			"usernameLabel": "Username",
+			"usernamePlaceholder": "Your username",
+			"passwordLabel": "Password",
+			"passwordPlaceholder": "Your password",
+			"photoLabel": "Photo (URL)",
+			"photoPlaceholder": "Link to photo (optional)",
+			"submit": "Sign up",
+			"submitting": "Signing up...",
+			"success": "Account created!",
+			"error": "Registration error"
+		},
+		"logout": {
+			"button": "Sign out"
+		},
+		"profile": {
+			"nameLabel": "Name",
+			"namePlaceholder": "Your name",
+			"photoLabel": "Photo (URL)",
+			"photoPlaceholder": "Link to photo",
+			"submit": "Update profile",
+			"submitting": "Updating...",
+			"success": "Profile updated!",
+			"error": "Update error"
+		}
+	},
+	"editor": {
+		"bold": "Bold (Ctrl+B)",
+		"italic": "Italic (Ctrl+I)",
+		"strike": "Strikethrough",
+		"h2": "Heading H2",
+		"h3": "Heading H3",
+		"bulletList": "Bullet list",
+		"numberedList": "Numbered list",
+		"quote": "Quote",
+		"link": "Link",
+		"image": "Image",
+		"codeBlock": "Code block",
+		"hr": "Horizontal rule",
+		"preview": "Preview",
+		"hidePreview": "Hide",
+		"previewEmpty": "Preview is empty...",
+		"linkText": "text",
+		"imageAlt": "description"
+	},
+	"changeLang": {
+		"switchToEnglish": "Switch to English",
+		"switchToRussian": "Switch to Russian"
+	},
+	"navigation": {
+		"ariaLabel": "Section navigation",
+		"goTo": "Go to section",
+		"home": "Home",
+		"experience": "Experience",
+		"skills": "Skills",
+		"portfolio": "Portfolio",
+		"blog": "Blog"
+	},
+	"experience": {
+		"responsibilitiesLabel": "Key responsibilities"
+	},
+	"contact": {
+		"modalTitle": "Send a message",
+		"modalDescription": "Send a message by email; you will get a reply shortly.",
+		"nameLabel": "Name",
+		"namePlaceholder": "Enter your name",
+		"messageLabel": "Message",
+		"messagePlaceholder": "Enter your message",
+		"submit": "Send",
+		"success": "Message sent",
+		"validation": {
+			"nameMin": "Name must be at least 2 characters",
+			"messageMin": "Message must be at least 10 characters",
+			"captchaRequired": "Please confirm that you are not a robot",
+			"captchaError": "Captcha verification failed, please try again"
+		}
+	},
+	"generate": {
+		"placeholder": "Enter text...",
+		"loading": "Generating...",
+		"button": "Generate",
+		"error": "Failed to generate.",
+		"systemPrompt": "You are an assistant. Generate a reply strictly within this context: \"{text}\"."
+	},
+	"pageExtra": {}
 }

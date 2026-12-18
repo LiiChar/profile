@@ -4,6 +4,8 @@ import { db } from '@/db/db';
 import { users, UserType } from '@/db/tables/user';
 import { eq } from 'drizzle-orm';
 import { getCurrentUser } from './login';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 export interface UpdateProfileData {
 	name: string;
@@ -11,11 +13,16 @@ export interface UpdateProfileData {
 	photo?: string;
 }
 
-export const updateProfile = async (data: Partial<Omit<UserType, 'id'>>) => {
+export const updateProfile = async (
+	data: Partial<Omit<UserType, 'id'>>,
+	lang: Lang = 'ru',
+) => {
+	const t = await createServerTranslator(lang);
+
 	try {
 		const user = await getCurrentUser();
 		if (!user) {
-			throw new Error('Not authenticated');
+			throw new Error(t('error.auth.notAuthenticated', 'Not authenticated'));
 		}
 
 		await db
@@ -26,9 +33,9 @@ export const updateProfile = async (data: Partial<Omit<UserType, 'id'>>) => {
 			})
 			.where(eq(users.id, user.id));
 
-		return { success: true, message: 'Профиль обновлен' };
+		return { success: true, message: t('auth.profile.success', 'Profile updated!') };
 	} catch (error) {
 		console.error('[UPDATE PROFILE ERROR]', error);
-		throw new Error(error instanceof Error ? error.message : 'Ошибка обновления профиля');
+		throw new Error(error instanceof Error ? error.message : t('error.profile.updateFailed', 'Failed to update the profile'));
 	}
 };

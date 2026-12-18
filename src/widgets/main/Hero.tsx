@@ -13,7 +13,7 @@ import TextType from '@/components/ui/text-type';
 import { getText } from '@/helpers/i18n-client';
 import { useDictionary } from '@/stores/lang/langProvider';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { Description } from './Description.js';
+import { Description } from './Description';
 
 const ContactModal = dynamic(
     () => import('../modal/ContactModal.js').then((mod) => mod.ContactModal),
@@ -21,7 +21,7 @@ const ContactModal = dynamic(
 );
 
 export const Hero = () => {
-    const { dict } = useDictionary();
+    const { dict, lang } = useDictionary();
     const reduceMotion = useReducedMotion();
 
     const heroText = getText('page.main.hero.title', dict);
@@ -165,7 +165,7 @@ export const Hero = () => {
                         sm:items-center
                     "
                 >
-                    <Link href="/projects" className="inline-flex">
+                    <Link href={`/${lang}/projects`} className="inline-flex">
                         <Button
                             variant="default"
                             className="
@@ -240,7 +240,7 @@ export const Hero = () => {
                         uppercase tracking-[0.16em]
                         text-[var(--site-subtle)]
                     ">
-                        Based on curiosity. Built with code.
+                        <Text text="page.main.hero.tagline" />
                     </span>
 
                     <a

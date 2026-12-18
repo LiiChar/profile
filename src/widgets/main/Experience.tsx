@@ -284,7 +284,7 @@ export const Experience = () => {
 													tracking-[0.16em]
 													text-[var(--site-subtle)]
 												">
-													Основные задачи
+													<Text text='experience.responsibilitiesLabel' />
 												</p>
 
 												<ul className="grid gap-3">

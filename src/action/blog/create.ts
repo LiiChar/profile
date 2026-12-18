@@ -4,6 +4,8 @@ import { db } from '@/db/db';
 import { blogs } from '@/db/tables/blog';
 import translate from 'google-translate-api-x';
 import { revalidatePath } from 'next/cache';
+import { createServerTranslator } from '@/helpers/i18n-server';
+import { Lang } from '@/types/i18n';
 
 const LANGS = ['ru', 'en'] as const;
 const parseTags = (tags?: string) =>
@@ -20,22 +22,28 @@ export const createBlog = async (
 		tags?: string;
 		image?: string;
 		description?: string;
-	}
+	},
+	lang: Lang = 'ru',
 ) => {
+	const t = await createServerTranslator(lang);
+
 	if (!data.userId) {
-		throw Error('User ID is required');
+		throw Error(t('error.blog.userRequired', 'A user is required'));
 	}
 
 	if (!data.title) {
-		throw Error('Title is required');
+		throw Error(t('error.blog.titleRequired', 'A title is required'));
 	}
 
 	if (!data.content) {
-		throw Error('Content is required');
+		throw Error(t('error.blog.contentRequired', 'Content is required'));
 	}
 
-	const resTitle = await translate(data.title, { to: 'en' });
-	const resContent = await translate(data.content, { to: 'en' });
+	const [resTitle, resContent, resTags] = await Promise.all([
+		translate(data.title, { to: 'en' }),
+		translate(data.content, { to: 'en' }),
+		data.tags ? translate(data.tags, { to: 'en' }) : Promise.resolve(null),
+	]);
 
 	const newBlog = await db
 		.insert(blogs)
@@ -49,13 +57,14 @@ export const createBlog = async (
 				en: {
 					content: resContent.text,
 					title: resTitle.text,
+					tags: resTags?.text,
 				},
 			},
 		})
 		.returning();
 
 	if (!newBlog[0]) {
-		throw Error('Error creating blog');
+		throw Error(t('error.blog.createFailed', 'Failed to create the article. Please try again later'));
 	}
 
 	const blogId = newBlog[0].id;

@@ -6,12 +6,16 @@ import { ScrollProgressBorder } from './ScrollProgress';
 import { NavigationLinks } from './NavigationLinks';
 import LanguageSwitcher from './ChangeLang';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-
+import { useDictionary } from '@/stores/lang/langProvider';
+import { getFromDict } from '@/helpers/i18n-client';
 
 
 export const Header = () => {
 	const { user } = useCurrentUser();
-	
+	const { dict } = useDictionary();
+	const toggleThemeLabel =
+		(getFromDict(dict, 'layout.toggleTheme') as string) || 'Toggle theme';
+
 	return (
 		<header className='sticky top-0 z-50 w-full px-4 pt-4 pb-6' role='banner'>
 			<div id='nav' className='mx-auto max-w-5xl'>
@@ -29,8 +33,8 @@ export const Header = () => {
 							<LanguageSwitcher />
 							<NavigationLinks isAdmin={user?.isAdmin} />
 							<ChangeTheme
-								className='ransition-all duration-300 hover:scale-110'
-								aria-label='Toggle theme'
+								className='transition-all duration-300 hover:scale-110'
+								aria-label={toggleThemeLabel}
 							/>
 						</div>
 					</ScrollProgressBorder>
